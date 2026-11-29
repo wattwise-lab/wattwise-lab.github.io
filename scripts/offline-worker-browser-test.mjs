@@ -1,4 +1,4 @@
-/* Real-worker offline checks. The page registers /cm-offline-worker.js itself. */
+/* Real-worker offline checks. The page registers /assets/dist/cm-offline-worker.js. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -54,7 +54,7 @@ async function waitForPort() {
 
 async function controlled(page) {
   await page.waitForFunction(() =>
-    navigator.serviceWorker.controller?.scriptURL.endsWith('/cm-offline-worker.js'),
+    navigator.serviceWorker.controller?.scriptURL.endsWith('/assets/dist/cm-offline-worker.js'),
   );
 }
 
@@ -79,9 +79,10 @@ let server = startServer();
 const browser = await type.launch({ headless: true });
 try {
   await waitForPort();
-  const workerResponse = await fetch(base + '/cm-offline-worker.js');
+  const workerResponse = await fetch(base + '/assets/dist/cm-offline-worker.js');
   const workerBody = await workerResponse.text();
   assert.equal(workerResponse.status, 200);
+  assert.equal(workerResponse.headers.get('service-worker-allowed'), '/');
   assert.match(workerResponse.headers.get('content-type') || '', /javascript/);
   assert.match(workerBody, /^\/\* CalcMintly offline shell/);
   assert.match(workerBody, /addEventListener\('fetch'/);
