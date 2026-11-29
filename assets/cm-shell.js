@@ -411,7 +411,7 @@
       navigator.serviceWorker.addEventListener('controllerchange', tell);
       document.addEventListener('cm:language', tell);
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/cm-offline-worker.js', { scope: '/' })
         .then(tell)
         .catch(() => {});
     });

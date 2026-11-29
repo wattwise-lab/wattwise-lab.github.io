@@ -20,7 +20,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - name: Install system glyph coverage for all20 languages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk fonts-noto-extra
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk fonts-noto-extra && exit 0
+            sleep $((attempt * 20))
+          done
+          exit 1
       - run: npm run build
       - name: Start the generated preview
         run: python3 scripts/preview-server.py > /tmp/calcmintly-visual-http.log 2>&1 &
@@ -53,7 +58,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - name: Install system glyph coverage for all20 languages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk fonts-noto-extra
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk fonts-noto-extra && exit 0
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Capture the exact formal deployment after it is available
         run: node scripts/visual-acceptance.mjs --origin https://calcmintly.com --wait-ms 300000
       - name: Capture shared header and footer on the formal site
