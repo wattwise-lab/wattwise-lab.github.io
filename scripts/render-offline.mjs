@@ -1,6 +1,11 @@
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
+// Never name this file sw.js. The Kiswahili locale is the directory /sw/, and
+// Cloudflare Pages serves that directory for /sw.js as well, so the worker 404s.
+const workerFile = 'cm-offline-worker.js';
+const workerPath = '/' + workerFile;
+
 const pinned = [
   'basic-calculator',
   'scientific-calculator',
@@ -240,7 +245,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
+  if (url.origin !== self.location.origin || url.pathname === ${JSON.stringify(workerPath)}) return;
   if (request.mode === 'navigate' && request.destination === 'document') {
     event.respondWith(networkFirst(request));
     return;
@@ -256,6 +261,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(cacheFirst(request));
 });
 `;
-  await fs.writeFile(new URL('sw.js', root), source);
+  await fs.rm(new URL('sw.js', root), { force: true });
+  await fs.writeFile(new URL(workerFile, root), source);
   return { version, count: precache.length };
 }
