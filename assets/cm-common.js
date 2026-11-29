@@ -5398,11 +5398,7 @@ window.CMI18n = (() => {
     );
     out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
     // A result that is only "$64.00" stays in currency-symbol form.
-    if (
-      /[A-Za-z\u00C0-\u024F\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0980-\u09FF\u4E00-\u9FFF]/.test(
-        out,
-      )
-    )
+    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
       out = out.replace(
         /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
         (full, intPart, frac) => {

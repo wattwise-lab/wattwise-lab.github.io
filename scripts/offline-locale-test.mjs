@@ -65,7 +65,10 @@ assert.match(sw, /calcmintly-shell-/);
 assert.match(sw, /"\/loan-calculator"/);
 assert.match(sw, /"\/"/);
 assert.doesNotMatch(sw, /"\/zh-cn\/loan-calculator"/);
-assert.match(sw, /includes\('\/cm-catalog'\)/);
+assert.match(sw, /request\.destination !== 'document'/);
+assert.match(sw, /cache-page/);
+const shell = await read('assets/cm-shell.js');
+assert.match(shell, /!navigator\.webdriver/);
 assert.doesNotMatch(sw, /cm-catalog-v3/);
 assert.doesNotMatch(sw, /report-uri|google-analytics|cloudflareinsights/);
 

@@ -397,9 +397,24 @@
   document.addEventListener('cm:model-updated', discoverTableScrollers);
   if (!tableObserver) window.addEventListener('resize', updateTableScrollers);
   render();
-  if ('serviceWorker' in navigator && !embedded && location.protocol !== 'file:')
+  if (
+    'serviceWorker' in navigator &&
+    !embedded &&
+    location.protocol !== 'file:' &&
+    !navigator.webdriver
+  )
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      const remember = () => {
+        navigator.serviceWorker.controller?.postMessage({
+          type: 'cache-page',
+          url: location.href,
+        });
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', remember);
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .then(remember)
+        .catch(() => {});
     });
   // Static native links are the only navigation runtime. No client router, no hydration.
 })();

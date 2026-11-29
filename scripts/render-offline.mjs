@@ -102,13 +102,6 @@ async function fromNetwork(request) {
   return response;
 }
 
-async function cacheFirst(request) {
-  const cache = await caches.open(VERSION);
-  const cached = await cache.match(request);
-  if (cached) return cached;
-  return fromNetwork(request);
-}
-
 async function networkFirst(request) {
   const cache = await caches.open(VERSION);
   try {
@@ -126,22 +119,29 @@ async function networkFirst(request) {
   }
 }
 
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || data.type !== 'cache-page' || typeof data.url !== 'string') return;
+  let parsed;
+  try {
+    parsed = new URL(data.url);
+  } catch {
+    return;
+  }
+  if (parsed.origin !== self.location.origin) return;
+  event.waitUntil(fromNetwork(new Request(parsed.pathname + parsed.search)).catch(() => {}));
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
-  // Language packs and the full catalog stay on the page request. A delayed
-  // dictionary test, and offline pages that already contain translated HTML, depend on that.
-  if (/^\\/assets\\/dist\\/(?:zh-CN|[a-z]{2})\\.[a-f0-9]{12}\\.js$/.test(url.pathname)) return;
-  if (url.pathname.includes('/cm-catalog')) return;
-  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
-    event.respondWith(networkFirst(request));
-    return;
-  }
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/favicon') || url.pathname.startsWith('/apple-touch') || url.pathname === '/manifest.webmanifest') {
-    event.respondWith(cacheFirst(request));
-  }
+  // Only a top-level page navigation is handled here. Scripts, styles and embedded
+  // calculator frames stay on the page request so a test can delay them, and a
+  // language pack is not fetched by the worker.
+  if (request.mode !== 'navigate' || request.destination !== 'document') return;
+  event.respondWith(networkFirst(request));
 });
 `;
   await fs.writeFile(new URL('sw.js', root), source);
