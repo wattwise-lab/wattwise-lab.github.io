@@ -71400,4 +71400,17 @@
     "source": "Use “Send result” for a one-time copy. Use “Live links” for compatible units that should keep updating. Check the units before connecting.",
     "origin": "assets/cm-workspace.js"
   }
+,
+  {
+    "active": true,
+    "id": "20403",
+    "source": "Where AI calculator text is sent",
+    "origin": "privacy.html"
+  },
+  {
+    "active": true,
+    "id": "20404",
+    "source": "The AI calculator sends the text you submit to https://calcmintly-ai.pages.dev. That address forwards the text to Cloudflare Workers AI for interpretation and returns a calculation plan. The worker keeps only short-lived in-memory counters so daily limits can be enforced. It does not store your question, numbers, or results in a database. Responses use Cache-Control: no-store. Do not enter passwords, account numbers, health details, or other sensitive information. The other calculators do not send inputs to this address.",
+    "origin": "privacy.html"
+  }
 ]

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { load } from 'cheerio';
 import { secureMarkup } from './site-metadata.mjs';
+import { presentMoney } from './money-locale.mjs';
 
 const origin = 'https://calcmintly.com';
 const escapeXml = (value) =>
@@ -42,11 +43,14 @@ export async function localizeSite(root, catalog, pages, selected) {
   );
   const translate = (source, locale) => {
     const text = source.trim().replace(/\s+/g, ' ');
-    if (!text || locale === 'en' || /^(?:https?:\/\/\S+|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(text))
-      return source;
-    const key = explicit.get(text);
-    const target = (key && context.window.CMUiCopy[locale]?.[key]) || dictionaries[locale][text];
-    return target ? source.match(/^\s*/)[0] + target + source.match(/\s*$/)[0] : source;
+    if (!text || /^(?:https?:\/\/\S+|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(text)) return source;
+    let raw = source;
+    if (locale !== 'en') {
+      const key = explicit.get(text);
+      const target = (key && context.window.CMUiCopy[locale]?.[key]) || dictionaries[locale][text];
+      if (target) raw = source.match(/^\s*/)[0] + target + source.match(/\s*$/)[0];
+    }
+    return presentMoney(raw, locale);
   };
   const output = [],
     routeRecords = [];
@@ -140,7 +144,13 @@ export async function localizeSite(root, catalog, pages, selected) {
           ).length
         )
           continue;
-        const target = translate(node.data, locale);
+        const owned = parent.attr('data-cm-source');
+        const sourceText = owned || node.data;
+        const target = translate(sourceText, locale);
+        if (owned) {
+          if (parent.text() !== target) parent.text(target);
+          continue;
+        }
         if (target === node.data) continue;
         const span = $('<span>').attr('data-cm-source', node.data).text(target);
         $(node).replaceWith(span);

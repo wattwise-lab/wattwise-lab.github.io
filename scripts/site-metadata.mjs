@@ -217,7 +217,7 @@ export async function secureMarkup(root, files) {
       [...new Set(hashes)].join(' ') +
       " 'strict-dynamic' 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
       (aiPage ? 'https://calcmintly-ai.pages.dev' : "'none'") +
-      "; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'";
+      "; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'";
     $('head meta[charset]').after(
       '<meta data-cm-csp http-equiv="Content-Security-Policy" content="' +
         csp.replaceAll('&', '&amp;').replaceAll('"', '&quot;') +

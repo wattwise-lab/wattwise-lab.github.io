@@ -263,10 +263,10 @@
           (r.unit ? ' ' + I.unit(r.unit, r.value) : ''),
       ),
     ].join('\n');
-  async function copy(text) {
+  async function copy(text, done = I.t('copied')) {
     try {
       await navigator.clipboard.writeText(text);
-      $('cm-model-status').textContent = I.t('copied');
+      $('cm-model-status').textContent = done;
     } catch {
       $('cm-model-status').textContent = I.t('copyFail');
     }
@@ -287,7 +287,7 @@
       );
       return;
     }
-    copy(url.href);
+    copy(url.href, I.t('shareCopied'));
   });
   function csvCell(value) {
     let s = String(value);

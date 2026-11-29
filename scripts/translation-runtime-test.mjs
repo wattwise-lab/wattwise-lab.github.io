@@ -348,9 +348,9 @@ assert.equal(cn.translate('62 days until 2027年1月1日.'), '距离 2027年1月
 assert.equal(cn.translate('身体质量指数 BMI'), '身体质量指数 BMI');
 assert.equal(cn.translate('Fixed text'), '固定文案');
 assert.equal(cn.translate('hello@calcmintly.com'), 'hello@calcmintly.com');
-assert.equal(cn.unit('USD/month'), 'USD/月');
+assert.equal(cn.unit('USD/month'), '美元/月');
 assert.equal(cn.unit('calls/month'), '次调用/月');
-assert.equal(cn.unit('USD/year'), 'USD/年');
+assert.equal(cn.unit('USD/year'), '美元/年');
 assert.equal(cn.number(-0), '0');
 const tool = {
   slug: 'annulus-calculator',
@@ -366,8 +366,8 @@ const fr = runtime('fr');
 assert.equal(fr.toolName(tool), 'Couronne circulaire');
 assert.ok(fr.searchText(tool).includes('rayons'));
 const ja = runtime('ja');
-assert.equal(ja.unit('USD/month'), 'USD/月');
-assert.equal(ja.unit('USD/hour'), 'USD/時間');
+assert.equal(ja.unit('USD/month'), '米ドル/月');
+assert.equal(ja.unit('USD/hour'), '米ドル/時間');
 const languageScripts = [],
   retry = runtime('en', { assets: { de: '/assets/dist/de.test.js' }, scripts: languageScripts });
 const failedLoad = retry.ensureTranslations('de');

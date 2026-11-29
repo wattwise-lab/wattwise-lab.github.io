@@ -14,6 +14,7 @@ import { finishMetadata, secureMarkup } from './site-metadata.mjs';
 import { upgradeCorePage } from './upgrade-core-pages.mjs';
 import { pruneAssets } from './prune-assets.mjs';
 import { renderAI, aiEntry } from './render-ai.mjs';
+import { writeServiceWorker } from './render-offline.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => fs.readFile(new URL(p, root), 'utf8');
@@ -359,12 +360,14 @@ const isCommon = (file) =>
   commonSourceScripts.includes(file) ||
   commonScripts.includes(file) ||
   file.startsWith('assets/catalog-slices/');
-async function scriptTags(files, catalogSlug = '') {
-  const scoped = files.map((f) =>
-    f === 'assets/cm-catalog-v3.js' && catalog.some((x) => x.slug === catalogSlug)
-      ? 'assets/catalog-slices/' + catalogSlug + '.js'
-      : f,
-  );
+async function scriptTags(files, catalogSlug = '', options = {}) {
+  const scoped = files
+    .filter((f) => !(options.deferCatalog && f === 'assets/cm-catalog-v3.js'))
+    .map((f) =>
+      f === 'assets/cm-catalog-v3.js' && catalog.some((x) => x.slug === catalogSlug)
+        ? 'assets/catalog-slices/' + catalogSlug + '.js'
+        : f,
+    );
   return (
     await Promise.all(
       [...new Set(scoped)].map(
@@ -437,8 +440,9 @@ async function head({
   scripts = [],
   alternates = '',
   schema = '',
+  deferCatalog = false,
 }) {
-  return `<!doctype html><html lang="${lang}" dir="${['ar', 'ur'].includes(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#126756"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="https://calcmintly.com${canonical}">${alternates}<meta property="og:type" content="website"><meta property="og:site_name" content="CalcMintly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="https://calcmintly.com${canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest">${(await Promise.all([...styles, 'assets/cm-shell.css'].map(async (f) => '<link rel="stylesheet" href="' + (await asset(f)) + '">'))).join('')}${await scriptTags([...commonScripts, ...scripts, 'assets/cm-shell.js'], canonical.split('/').filter(Boolean).at(-1))}${schema}</head>`;
+  return `<!doctype html><html lang="${lang}" dir="${['ar', 'ur'].includes(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#126756"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="https://calcmintly.com${canonical}">${alternates}<meta property="og:type" content="website"><meta property="og:site_name" content="CalcMintly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="https://calcmintly.com${canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest">${(await Promise.all([...styles, 'assets/cm-shell.css'].map(async (f) => '<link rel="stylesheet" href="' + (await asset(f)) + '">'))).join('')}${await scriptTags([...commonScripts, ...scripts, 'assets/cm-shell.js'], canonical.split('/').filter(Boolean).at(-1), { deferCatalog })}${schema}</head>`;
 }
 const toolName = (tool, lang) => tool.names?.[lang] || tool.name;
 const icons = {
@@ -575,6 +579,7 @@ for (const lang of locales) {
       lang,
       styles: ['assets/cm-home.css', 'assets/cm-quick.css'],
       scripts: ['assets/cm-home-app.js', 'assets/cm-keypad-core.js', 'assets/cm-quick.js'],
+      deferCatalog: true,
       alternates: alternatives,
       schema:
         '<script type="application/ld+json">' +
@@ -1272,9 +1277,12 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/(?:src|href)="\/(assets\/dist\/[^"?#]+)/g))
     referenced.add(match[1]);
 }
+const offline = await writeServiceWorker(root, locales);
 const assetCleanup = await pruneAssets(root, referenced, retainedManifest);
 console.log(
   'Built unified site:',
+  offline.count,
+  'offline shell URLs (' + offline.version + '),',
   catalog.length,
   'calculators,',
   locales.length,
