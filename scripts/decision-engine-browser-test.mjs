@@ -384,6 +384,14 @@ try {
       }
     }
     const delayedContext = await browser.newContext({ viewport: { width: 375, height: 900 } });
+    // WebKit does not send a script request to Playwright's route while a service
+    // worker controls the page, even when the worker leaves that request alone.
+    // This context only checks the delayed dictionary. Chromium and Firefox keep
+    // the real worker registered for the same check.
+    if (engine === 'webkit')
+      await delayedContext.addInitScript(() => {
+        navigator.serviceWorker.register = () => Promise.resolve();
+      });
     let releaseTranslations;
     const translationsReady = new Promise((resolve) => {
       releaseTranslations = resolve;
@@ -1186,6 +1194,13 @@ try {
           await heldEmbed;
         await route.continue();
       };
+    // The held script and embedded document must stay on the page request. Drop the
+    // worker for this navigation only. The workspace page registers it again on load.
+    await page.evaluate(async () => {
+      if (!navigator.serviceWorker) return;
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    });
     await page.route('**/*', holdSource);
     try {
       navigation = page.goto(base + '/workspace?lang=en#desk=' + linkedLayout, {

@@ -397,23 +397,22 @@
   document.addEventListener('cm:model-updated', discoverTableScrollers);
   if (!tableObserver) window.addEventListener('resize', updateTableScrollers);
   render();
-  if (
-    'serviceWorker' in navigator &&
-    !embedded &&
-    location.protocol !== 'file:' &&
-    !navigator.webdriver
-  )
+  if ('serviceWorker' in navigator && !embedded && location.protocol !== 'file:')
     window.addEventListener('load', () => {
-      const remember = () => {
-        navigator.serviceWorker.controller?.postMessage({
-          type: 'cache-page',
-          url: location.href,
+      const tell = () => {
+        const worker = navigator.serviceWorker.controller;
+        if (!worker) return;
+        worker.postMessage({ type: 'cache-page', url: location.href });
+        worker.postMessage({
+          type: 'cache-locale',
+          locale: document.documentElement.lang || 'en',
         });
       };
-      navigator.serviceWorker.addEventListener('controllerchange', remember);
+      navigator.serviceWorker.addEventListener('controllerchange', tell);
+      document.addEventListener('cm:language', tell);
       navigator.serviceWorker
         .register('/sw.js', { scope: '/' })
-        .then(remember)
+        .then(tell)
         .catch(() => {});
     });
   // Static native links are the only navigation runtime. No client router, no hydration.
