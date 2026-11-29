@@ -1278,6 +1278,14 @@ for (const file of htmlFiles) {
     referenced.add(match[1]);
 }
 const offline = await writeServiceWorker(root, locales);
+referenced.add(offline.relative);
+for (const file of htmlFiles) {
+  const html = await read(file);
+  const stamped = html.includes('data-cm-offline-worker=')
+    ? html.replace(/data-cm-offline-worker="[^"]*"/, `data-cm-offline-worker="${offline.path}"`)
+    : html.replace(/<html(?=[\s>])/, `<html data-cm-offline-worker="${offline.path}"`);
+  if (stamped !== html) await write(file, stamped);
+}
 const assetCleanup = await pruneAssets(root, referenced, retainedManifest);
 console.log(
   'Built unified site:',

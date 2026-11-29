@@ -410,10 +410,12 @@
       };
       navigator.serviceWorker.addEventListener('controllerchange', tell);
       document.addEventListener('cm:language', tell);
-      navigator.serviceWorker
-        .register('/assets/dist/cm-offline-worker.js', { scope: '/' })
-        .then(tell)
-        .catch(() => {});
+      const workerURL = document.documentElement.dataset.cmOfflineWorker;
+      if (workerURL)
+        navigator.serviceWorker
+          .register(workerURL, { scope: '/' })
+          .then(tell)
+          .catch(() => {});
     });
   // Static native links are the only navigation runtime. No client router, no hydration.
 })();

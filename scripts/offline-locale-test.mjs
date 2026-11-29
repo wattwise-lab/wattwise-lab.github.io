@@ -19,7 +19,12 @@ assert.equal(Number(1896.2), 1896.2);
 const headers = await read('_headers');
 assert.match(headers, /worker-src 'self'/);
 assert.doesNotMatch(headers, /report-uri|report-to/);
-const workerHeader = headers.indexOf('/assets/dist/cm-offline-worker.js');
+const workerNames = (await fs.readdir(new URL('../assets/dist/', import.meta.url))).filter((name) =>
+  /^cm-offline-worker\.[a-f0-9]{12}\.js$/.test(name),
+);
+assert.equal(workerNames.length, 1, workerNames.join(','));
+const workerURL = '/assets/dist/' + workerNames[0];
+const workerHeader = headers.indexOf(workerURL);
 assert.ok(workerHeader > headers.indexOf('/assets/dist/*'));
 const workerHeaders = headers.slice(workerHeader, workerHeader + 1200);
 assert.match(workerHeaders, /Service-Worker-Allowed: \//);
@@ -29,6 +34,7 @@ assert.match(workerHeaders, /max-age=0, must-revalidate/);
 assert.doesNotMatch(workerHeaders, /max-age=31536000/);
 assert.doesNotMatch(headers, /^\/sw\.js$/m);
 assert.doesNotMatch(headers, /^\/cm-offline-worker\.js$/m);
+assert.doesNotMatch(headers, /^\/assets\/dist\/cm-offline-worker\.js$/m);
 assert.match(headers, /\/assets\/dist\/\*[\s\S]*max-age=31536000, immutable/);
 assert.match(headers, /connect-src https:\/\/calcmintly-ai\.pages\.dev/);
 
@@ -69,7 +75,6 @@ const enPrivacy = load(await read('privacy.html'));
 assert.match(enPrivacy('main').text(), /https:\/\/calcmintly-ai\.pages\.dev/);
 assert.match(enPrivacy('main').text(), /Do not enter passwords/);
 
-const workerURL = '/assets/dist/cm-offline-worker.js';
 const workerFile = workerURL.split('/').pop();
 const workerStem = workerFile.replace(/\.js$/, '');
 for (const locale of ['sw', 'ha', 'id', 'te', 'vi', 'tr']) {
@@ -80,7 +85,13 @@ for (const locale of ['sw', 'ha', 'id', 'te', 'vi', 'tr']) {
 }
 await assert.rejects(read('sw.js'));
 await assert.rejects(read('cm-offline-worker.js'));
+await assert.rejects(read('assets/dist/cm-offline-worker.js'));
 const sw = await read('assets/dist/' + workerFile);
+const publishedHash = workerFile.match(/\.([a-f0-9]{12})\.js$/)[1];
+assert.equal(
+  (await import('node:crypto')).createHash('sha256').update(sw).digest('hex').slice(0, 12),
+  publishedHash,
+);
 assert.match(sw, /calcmintly-shell-/);
 assert.match(sw, /"\/loan-calculator"/);
 assert.match(sw, /"\/"/);
@@ -92,8 +103,13 @@ assert.match(sw, /cache-locale/);
 assert.match(sw, /This page is not available offline/);
 assert.doesNotMatch(sw, /cache\.match\(SHELL\)|cache\.match\('\/'\)|cache\.match\("\/"\)/);
 const shell = await read('assets/cm-shell.js');
-assert.match(shell, /register\('\/assets\/dist\/cm-offline-worker\.js', \{ scope: '\/' \}/);
-assert.doesNotMatch(shell, /register\('\/sw\.js'|register\('\/cm-offline-worker\.js'/);
+assert.match(shell, /dataset\.cmOfflineWorker/);
+assert.match(shell, /scope: '\/'/);
+assert.doesNotMatch(
+  shell,
+  /register\('\/sw\.js'|register\('\/cm-offline-worker\.js'|register\('\/assets\/dist\/cm-offline-worker\.js'/,
+);
+assert.match(await read('index.html'), new RegExp('data-cm-offline-worker="' + workerURL + '"'));
 assert.doesNotMatch(shell, /webdriver/);
 assert.doesNotMatch(sw, /cm-catalog-v3/);
 assert.doesNotMatch(sw, /report-uri|google-analytics|cloudflareinsights/);

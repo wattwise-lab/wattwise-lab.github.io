@@ -1,5 +1,6 @@
 """Local/CI preview with the extensionless HTML paths used by Pages hosting."""
 import os
+import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -37,7 +38,9 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         # A script under /assets/dist/ may control / only when the response says so.
         # Pages sends the same header from _headers for this exact path.
-        if urlsplit(self.path).path == "/assets/dist/cm-offline-worker.js":
+        if re.fullmatch(
+            r"/assets/dist/cm-offline-worker\.[0-9a-f]{12}\.js", urlsplit(self.path).path
+        ):
             self.send_header("Service-Worker-Allowed", "/")
         super().end_headers()
 
