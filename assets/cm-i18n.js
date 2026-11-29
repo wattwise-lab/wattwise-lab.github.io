@@ -88,22 +88,28 @@ window.CMI18n = (() => {
       mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
     );
     out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
-    out = out.replace(
-      /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
-      (full, intPart, frac) => {
-        const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
-        if (!Number.isFinite(value)) return full;
-        const digits = frac ? frac.length : 0;
-        return (
-          new Intl.NumberFormat(formatLocale(), {
-            minimumFractionDigits: digits,
-            maximumFractionDigits: digits,
-          }).format(value) +
-          '\u00a0' +
-          name
-        );
-      },
-    );
+    // A result that is only "$64.00" stays in currency-symbol form.
+    if (
+      /[A-Za-z\u00C0-\u024F\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0980-\u09FF\u4E00-\u9FFF]/.test(
+        out,
+      )
+    )
+      out = out.replace(
+        /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
+        (full, intPart, frac) => {
+          const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
+          if (!Number.isFinite(value)) return full;
+          const digits = frac ? frac.length : 0;
+          return (
+            new Intl.NumberFormat(formatLocale(), {
+              minimumFractionDigits: digits,
+              maximumFractionDigits: digits,
+            }).format(value) +
+            '\u00a0' +
+            name
+          );
+        },
+      );
     return out;
   }
   function ensureTranslations(locale = lang) {

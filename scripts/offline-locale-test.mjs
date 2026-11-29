@@ -62,8 +62,10 @@ assert.match(enPrivacy('main').text(), /Do not enter passwords/);
 
 const sw = await read('sw.js');
 assert.match(sw, /calcmintly-shell-/);
-assert.match(sw, /"\/zh-cn\/loan-calculator"/);
+assert.match(sw, /"\/loan-calculator"/);
 assert.match(sw, /"\/"/);
+assert.doesNotMatch(sw, /"\/zh-cn\/loan-calculator"/);
+assert.match(sw, /includes\('\/cm-catalog'\)/);
 assert.doesNotMatch(sw, /cm-catalog-v3/);
 assert.doesNotMatch(sw, /report-uri|google-analytics|cloudflareinsights/);
 

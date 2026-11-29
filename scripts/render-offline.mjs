@@ -12,10 +12,6 @@ const pinned = [
   'unit-converter',
 ];
 
-function localePrefix(locale) {
-  return locale === 'en' ? '' : '/' + locale.toLowerCase();
-}
-
 function collectAssets(html) {
   const found = new Set();
   for (const match of html.matchAll(/(?:src|href)="(\/[^"?#]+)"/g)) {
@@ -43,19 +39,17 @@ function collectAssets(html) {
   return found;
 }
 
-export async function writeServiceWorker(root, locales) {
+export async function writeServiceWorker(root) {
+  // Precache the English shell only. Locale pages are stored after they are opened,
+  // so the first visit does not download every translated route at once.
   const pages = new Set([
     '/',
     '/manifest.webmanifest',
     '/favicon.svg',
     '/favicon.ico',
     '/apple-touch-icon.png',
+    ...pinned.map((slug) => '/' + slug),
   ]);
-  for (const locale of locales) {
-    const prefix = localePrefix(locale);
-    pages.add(prefix === '' ? '/' : prefix + '/');
-    for (const slug of pinned) pages.add(prefix + '/' + slug);
-  }
   const assets = new Set();
   for (const page of pages) {
     if (
@@ -137,6 +131,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
+  // Language packs and the full catalog stay on the page request. A delayed
+  // dictionary test, and offline pages that already contain translated HTML, depend on that.
+  if (/^\\/assets\\/dist\\/(?:zh-CN|[a-z]{2})\\.[a-f0-9]{12}\\.js$/.test(url.pathname)) return;
+  if (url.pathname.includes('/cm-catalog')) return;
   if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(networkFirst(request));
     return;
