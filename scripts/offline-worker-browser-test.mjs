@@ -1,10 +1,15 @@
-/* Real-worker offline checks. The page registers /assets/dist/cm-offline-worker.js. */
+/* Real-worker offline checks. The page registers the hashed /assets/dist worker. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium, firefox, webkit } from 'playwright';
 
+const workerNames = fs
+  .readdirSync('assets/dist')
+  .filter((name) => /^cm-offline-worker\.[a-f0-9]{12}\.js$/.test(name));
+assert.equal(workerNames.length, 1, workerNames.join(','));
+const workerURL = '/assets/dist/' + workerNames[0];
 const engine = process.env.BROWSER || 'chromium';
 const port = Number(process.env.OFFLINE_PORT || 4174);
 const base = `http://127.0.0.1:${port}`;
@@ -53,8 +58,9 @@ async function waitForPort() {
 }
 
 async function controlled(page) {
-  await page.waitForFunction(() =>
-    navigator.serviceWorker.controller?.scriptURL.endsWith('/assets/dist/cm-offline-worker.js'),
+  await page.waitForFunction(
+    (url) => navigator.serviceWorker.controller?.scriptURL.endsWith(url),
+    workerURL,
   );
 }
 
@@ -79,7 +85,7 @@ let server = startServer();
 const browser = await type.launch({ headless: true });
 try {
   await waitForPort();
-  const workerResponse = await fetch(base + '/assets/dist/cm-offline-worker.js');
+  const workerResponse = await fetch(base + workerURL);
   const workerBody = await workerResponse.text();
   assert.equal(workerResponse.status, 200);
   assert.equal(workerResponse.headers.get('service-worker-allowed'), '/');

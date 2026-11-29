@@ -5,9 +5,10 @@ import { createHash } from 'node:crypto';
 // Cloudflare Pages serves that directory for /sw.js.
 // Never publish a root *.js file: this host does not serve them (404 or 403).
 // Never put the worker under /assets/ outside dist: those files 403.
-// The public path is a fixed name, not a content hash, so Pages will serve it.
-const workerFile = 'cm-offline-worker.js';
-const workerPath = '/assets/dist/' + workerFile;
+// An unhashed /assets/dist/cm-offline-worker.js is also omitted from the public
+// asset set. The file that is served uses the same 12-character content hash as
+// the other /assets/dist scripts. The hash is not written into this source, or
+// the filename and the bytes would depend on each other.
 
 const pinned = [
   'basic-calculator',
@@ -248,7 +249,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname === ${JSON.stringify(workerPath)}) return;
+  if (url.origin !== self.location.origin || /^\\/assets\\/dist\\/cm-offline-worker\\.[a-f0-9]{12}\\.js$/.test(url.pathname)) return;
   if (request.mode === 'navigate' && request.destination === 'document') {
     event.respondWith(networkFirst(request));
     return;
@@ -264,9 +265,35 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(cacheFirst(request));
 });
 `;
+  const hash = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const filename = 'cm-offline-worker.' + hash + '.js';
+  const workerPath = '/assets/dist/' + filename;
   await fs.rm(new URL('sw.js', root), { force: true });
   await fs.rm(new URL('cm-offline-worker.js', root), { force: true });
-  await fs.mkdir(new URL('assets/dist/', root), { recursive: true });
-  await fs.writeFile(new URL('assets/dist/' + workerFile, root), source);
-  return { version, count: precache.length };
+  await fs.rm(new URL('assets/dist/cm-offline-worker.js', root), { force: true });
+  const dist = new URL('assets/dist/', root);
+  for (const name of await fs.readdir(dist)) {
+    if (/^cm-offline-worker\.[a-f0-9]{12}\.js$/.test(name) && name !== filename)
+      await fs.rm(new URL(name, dist), { force: true });
+  }
+  await fs.writeFile(new URL(filename, dist), source);
+  await writeWorkerHeaders(root, workerPath);
+  return { version, count: precache.length, path: workerPath, relative: 'assets/dist/' + filename };
+}
+
+async function writeWorkerHeaders(root, workerPath) {
+  const file = new URL('_headers', root);
+  let text = await fs.readFile(file, 'utf8');
+  const block =
+    workerPath +
+    "\n  ! Content-Security-Policy\n  ! Cache-Control\n  Service-Worker-Allowed: /\n  Content-Security-Policy: default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; upgrade-insecure-requests\n  Cache-Control: public, max-age=0, must-revalidate\n";
+  const existing = /^\/assets\/dist\/cm-offline-worker(?:\.[a-f0-9]{12})?\.js\n(?: {2}.*\n)*/m;
+  if (existing.test(text)) text = text.replace(existing, block);
+  else {
+    const anchor =
+      '/assets/dist/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n';
+    if (!text.includes(anchor)) throw new Error('Missing /assets/dist/* cache rule in _headers');
+    text = text.replace(anchor, anchor + block);
+  }
+  await fs.writeFile(file, text);
 }
