@@ -1,10 +1,13 @@
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-// Never name this file sw.js. The Kiswahili locale is the directory /sw/, and
-// Cloudflare Pages serves that directory for /sw.js as well, so the worker 404s.
+// Never publish this as /sw.js: the Kiswahili locale is the directory /sw/, and
+// Cloudflare Pages serves that directory for /sw.js.
+// Never publish a root *.js file: this host does not serve them (404 or 403).
+// Never put the worker under /assets/ outside dist: those files 403.
+// The public path is a fixed name, not a content hash, so Pages will serve it.
 const workerFile = 'cm-offline-worker.js';
-const workerPath = '/' + workerFile;
+const workerPath = '/assets/dist/' + workerFile;
 
 const pinned = [
   'basic-calculator',
@@ -262,6 +265,8 @@ self.addEventListener('fetch', (event) => {
 });
 `;
   await fs.rm(new URL('sw.js', root), { force: true });
-  await fs.writeFile(new URL(workerFile, root), source);
+  await fs.rm(new URL('cm-offline-worker.js', root), { force: true });
+  await fs.mkdir(new URL('assets/dist/', root), { recursive: true });
+  await fs.writeFile(new URL('assets/dist/' + workerFile, root), source);
   return { version, count: precache.length };
 }

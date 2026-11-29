@@ -34,6 +34,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.route_html()
         super().do_HEAD()
 
+    def end_headers(self):
+        # A script under /assets/dist/ may control / only when the response says so.
+        # Pages sends the same header from _headers for this exact path.
+        if urlsplit(self.path).path == "/assets/dist/cm-offline-worker.js":
+            self.send_header("Service-Worker-Allowed", "/")
+        super().end_headers()
+
 
 if __name__ == "__main__":
     ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("PORT", "4173"))), Handler).serve_forever()
