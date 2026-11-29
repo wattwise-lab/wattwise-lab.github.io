@@ -6,6 +6,12 @@ import { interpret, recompute } from '../../services/ai/engine.mjs';
 const engine = process.env.BROWSER || 'chromium';
 const browser = await { chromium, firefox, webkit }[engine].launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+// WebKit does not deliver the mocked AI request to Playwright's route while a
+// service worker controls the page. Chromium and Firefox keep the real worker.
+if (engine === 'webkit')
+  await context.addInitScript(() => {
+    navigator.serviceWorker.register = () => Promise.resolve();
+  });
 const page = await context.newPage();
 const failures = [],
   requests = [];

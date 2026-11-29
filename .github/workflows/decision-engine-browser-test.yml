@@ -27,6 +27,11 @@ jobs:
       - run: npm run build
       - name: Start local preview
         run: python3 scripts/preview-server.py > /tmp/calcmintly-http.log 2>&1 &
+      - name: Check the real service worker offline
+        if: matrix.shard == 0
+        run: node scripts/offline-worker-browser-test.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
       - name: Check every calculator at desktop and phone widths
         run: node scripts/decision-engine-browser-test.mjs
         env:

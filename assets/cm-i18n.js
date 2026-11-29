@@ -59,6 +59,55 @@ window.CMI18n = (() => {
       .filter(([, value]) => typeof value === 'string')
       .map(([key, value]) => [value, key]),
   );
+  const moneyCodes = new Set(['USD', 'EUR', 'JPY', 'TWD', 'GBP', 'CNY', 'INR', 'CAD', 'AUD']);
+  const moneyNames = new Map();
+  function formatLocale(locale = lang) {
+    return locale === 'pcm' ? 'en-NG' : locale;
+  }
+  function translationsReady() {
+    return lang === 'en' || Boolean(window.CMTranslations?.[lang]);
+  }
+  function currencyDisplayName(code, locale = lang) {
+    const language = formatLocale(locale);
+    const key = language + ':' + code;
+    if (moneyNames.has(key)) return moneyNames.get(key);
+    let name = code;
+    try {
+      name =
+        new Intl.DisplayNames(language, { type: 'currency', fallback: 'code' }).of(code) || code;
+    } catch {}
+    moneyNames.set(key, name);
+    return name;
+  }
+  // Dollar amounts on this site are US dollars. Formatting changes grouping only.
+  function presentMoney(text) {
+    if (!text || (text.indexOf('$') < 0 && text.indexOf('USD') < 0 && text.indexOf('＄') < 0))
+      return text;
+    const name = currencyDisplayName('USD');
+    let out = text.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
+      mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
+    );
+    out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
+    // A result that is only "$64.00" stays in currency-symbol form.
+    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
+      out = out.replace(
+        /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
+        (full, intPart, frac) => {
+          const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
+          if (!Number.isFinite(value)) return full;
+          const digits = frac ? frac.length : 0;
+          return (
+            new Intl.NumberFormat(formatLocale(), {
+              minimumFractionDigits: digits,
+              maximumFractionDigits: digits,
+            }).format(value) +
+            '\u00a0' +
+            name
+          );
+        },
+      );
+    return out;
+  }
   function ensureTranslations(locale = lang) {
     if (locale === 'en' || window.CMTranslations?.[locale]) return Promise.resolve();
     if (loads.has(locale)) return loads.get(locale);
@@ -149,7 +198,7 @@ window.CMI18n = (() => {
     }
     if (!value && window.CMFieldCopy) value = window.CMFieldCopy[lang]?.[text];
     if (!value && lang !== 'en' && /[A-Za-z]{3}/.test(text)) missing.add(text);
-    return pad + (value || text) + tail;
+    return presentMoney(pad + (value || text) + tail);
   }
   function pick(pair) {
     const [en, zh] = String(pair).split('|');
@@ -169,12 +218,37 @@ window.CMI18n = (() => {
     }).format(Object.is(value, -0) ? 0 : value);
   }
   function currency(value, code = 'USD', options = {}) {
+    const locale = formatLocale();
     try {
-      return new Intl.NumberFormat(lang === 'pcm' ? 'en-NG' : lang, {
-        style: 'currency',
-        currency: code,
-        ...options,
-      }).format(value);
+      if (options.currencyDisplay) {
+        return new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: code,
+          ...options,
+        }).format(value);
+      }
+      const digits = {};
+      for (const key of [
+        'minimumFractionDigits',
+        'maximumFractionDigits',
+        'minimumSignificantDigits',
+        'maximumSignificantDigits',
+        'notation',
+      ])
+        if (options[key] !== undefined) digits[key] = options[key];
+      if (
+        digits.minimumFractionDigits === undefined &&
+        digits.maximumFractionDigits === undefined &&
+        !digits.notation
+      ) {
+        digits.minimumFractionDigits = 2;
+        digits.maximumFractionDigits = 2;
+      }
+      return (
+        new Intl.NumberFormat(locale, digits).format(Object.is(value, -0) ? 0 : value) +
+        '\u00a0' +
+        currencyDisplayName(code, locale)
+      );
     } catch {
       return String(value) + ' ' + code;
     }
@@ -200,6 +274,14 @@ window.CMI18n = (() => {
       .join(' ');
   }
   function unit(source, value = 2) {
+    const money = String(source).match(/^([A-Z]{3})(?:\/(?:month|year|hour|call|order))?$/);
+    if (money && moneyCodes.has(money[1])) {
+      const name = currencyDisplayName(money[1]);
+      if (source === money[1]) return name;
+      const composed = CMData.unit(source, value, lang, translate, t);
+      if (composed.startsWith(money[1] + '/')) return name + composed.slice(money[1].length);
+      return name;
+    }
     return CMData.unit(source, value, lang, translate, t);
   }
 
@@ -216,6 +298,7 @@ window.CMI18n = (() => {
     return u.pathname + u.search + u.hash;
   }
   function updateMetadata() {
+    if (!translationsReady()) return;
     const body = document.body;
     if (!body?.hasAttribute('data-cm-page-name') || !window.CMMetadata) return;
     const preferredName = window.CMCatalog?.find((tool) => tool.name === body.dataset.cmPageName)
@@ -296,9 +379,10 @@ window.CMI18n = (() => {
       if (tool) element.textContent = toolName(tool);
     });
     root.querySelectorAll?.('[data-cm-i18n]').forEach((e) => (e.textContent = t(e.dataset.cmI18n)));
-    root
-      .querySelectorAll?.('[data-cm-pair]')
-      .forEach((e) => (e.textContent = pick(e.dataset.cmPair)));
+    if (translationsReady())
+      root
+        .querySelectorAll?.('[data-cm-pair]')
+        .forEach((e) => (e.textContent = pick(e.dataset.cmPair)));
     root
       .querySelectorAll?.('[data-cm-placeholder]')
       .forEach((e) => (e.placeholder = t(e.dataset.cmPlaceholder)));
@@ -411,6 +495,7 @@ window.CMI18n = (() => {
     );
   }
   function translateTree(root) {
+    if (!translationsReady()) return;
     const managed = [...(root.querySelectorAll?.('[data-cm-bidi-source]') || [])];
     if (root.matches?.('[data-cm-bidi-source]')) managed.unshift(root);
     for (const wrapper of managed)

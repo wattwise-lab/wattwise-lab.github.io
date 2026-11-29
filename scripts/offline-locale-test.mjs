@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { load } from 'cheerio';
+import { formatMoney, presentMoney } from './money-locale.mjs';
+
+const read = (path) => fs.readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+const zhLabel = presentMoney('Loan principal ($)', 'zh-CN');
+assert.equal(zhLabel, 'Loan principal (美元)', zhLabel);
+const zhAmount = presentMoney('monthly payment $1,896.20', 'zh-CN');
+assert.ok(zhAmount.includes('1,896.20') && zhAmount.includes('美元'), zhAmount);
+assert.equal(presentMoney('Principal $300,000', 'zh-CN').includes('300,000'), true);
+assert.ok(presentMoney('Principal $300,000', 'hi').includes('3,00,000'), 'Hindi grouping');
+assert.ok(presentMoney('Principal $300,000', 'de').includes('300.000'), 'German grouping');
+const money = formatMoney(1896.2, 'USD', 'fr', 2);
+assert.ok(money.includes('dollar des États-Unis'), money);
+assert.equal(Number(1896.2), 1896.2);
+
+const headers = await read('_headers');
+assert.match(headers, /worker-src 'self'/);
+assert.doesNotMatch(headers, /report-uri|report-to/);
+assert.match(headers, /\/sw\.js[\s\S]*connect-src 'self'/);
+assert.match(headers, /\/assets\/dist\/\*[\s\S]*max-age=31536000, immutable/);
+assert.match(headers, /connect-src https:\/\/calcmintly-ai\.pages\.dev/);
+
+const metadata = await read('scripts/site-metadata.mjs');
+assert.match(metadata, /worker-src 'self'/);
+assert.doesNotMatch(metadata, /worker-src 'none'/);
+
+const ui = await read('assets/cm-ui-copy.js');
+assert.equal((ui.match(/pinnedTitle: 'Selected calculators'/g) || []).length, 1);
+assert.doesNotMatch(ui, /Most-used calculators/);
+assert.equal((ui.match(/shareCopied:/g) || []).length, 20);
+
+const home = await read('index.html');
+assert.doesNotMatch(home, /src="\/assets\/dist\/cm-catalog-v3\./);
+assert.match(home, /data-cm-catalog-source="\/assets\/dist\/cm-catalog-v3\./);
+assert.match(home, /placeholder="Search calculators"/);
+assert.match(home, /Selected calculators/);
+
+const zhHome = await read('zh-cn/index.html');
+assert.doesNotMatch(zhHome, /src="\/assets\/dist\/cm-catalog-v3\./);
+assert.match(zhHome, /placeholder="搜索计算器"/);
+assert.match(zhHome, /精选计算器/);
+
+const zhLoan = load(await read('zh-cn/loan-calculator.html'));
+const principal = zhLoan('label[for=prin]').text();
+assert.match(principal, /美元/);
+assert.doesNotMatch(principal, /\(\$\)/);
+const example = zhLoan('main').text();
+assert.match(example, /美元/);
+assert.doesNotMatch(example, /\$1,896\.20|\$300,000/);
+
+const privacy = load(await read('zh-cn/privacy.html'));
+const privacyText = privacy('main').text();
+assert.match(privacyText, /https:\/\/calcmintly-ai\.pages\.dev/);
+assert.match(privacyText, /Cache-Control: no-store/);
+assert.match(privacyText, /请勿输入密码/);
+const enPrivacy = load(await read('privacy.html'));
+assert.match(enPrivacy('main').text(), /https:\/\/calcmintly-ai\.pages\.dev/);
+assert.match(enPrivacy('main').text(), /Do not enter passwords/);
+
+const sw = await read('sw.js');
+assert.match(sw, /calcmintly-shell-/);
+assert.match(sw, /"\/loan-calculator"/);
+assert.match(sw, /"\/"/);
+assert.doesNotMatch(sw, /"\/zh-cn\/loan-calculator"/);
+assert.match(sw, /request\.destination === 'document'/);
+assert.match(sw, /request\.destination === 'iframe'/);
+assert.match(sw, /cache-page/);
+assert.match(sw, /cache-locale/);
+assert.match(sw, /This page is not available offline/);
+assert.doesNotMatch(sw, /cache\.match\(SHELL\)|cache\.match\('\/'\)|cache\.match\("\/"\)/);
+const shell = await read('assets/cm-shell.js');
+assert.match(shell, /register\('\/sw\.js'/);
+assert.doesNotMatch(shell, /webdriver/);
+assert.doesNotMatch(sw, /cm-catalog-v3/);
+assert.doesNotMatch(sw, /report-uri|google-analytics|cloudflareinsights/);
+
+const deLoan = load(await read('de/loan-calculator.html'));
+assert.match(deLoan('label[for=prin]').text(), /US-Dollar/);
+const hiLoan = load(await read('hi/loan-calculator.html'));
+assert.match(hiLoan('main').text(), /3,00,000|यूएस डॉलर/);
+
+console.log('Offline, currency labels, catalog deferral and privacy wording PASS');

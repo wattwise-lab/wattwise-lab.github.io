@@ -365,7 +365,7 @@ window.CMInfoMetadata = {
 };
 
 ;
-window.CMHomeCopy = {"en":{"heading":"Calculators","intro":"500 tools. Find yours by name or task.","search":"Search a name or task: mortgage, profit, unit conversion…","searchLabel":"Search calculators","all":"All calculators","categories":"Categories","results":"Calculators","count":"{start}–{end} of {count} tools","clear":"Clear","sort":"Sort results","recommended":"Recommended","alphabetical":"Name A–Z","previous":"Previous","next":"Next","page":"Page {page} of {pages}","none":"No matching calculators","try":"Try a shorter search or a different category.","reset":"Reset filters","merchant":"Merchant profit","workspace":"Workspace","menu":"Menu","privacy":"Privacy","updates":"Updates","methods":"Methodology","note":"Local calculations. Results are estimates, not professional advice.","new":"New","skip":"Skip to calculators","domains":{"Finance":"Finance","Business":"Business","Health":"Health","Converters":"Converters","Home and Everyday":"Home and Everyday","Math and Time":"Math and Time","AI and Work-life":"AI and Work-life","Science":"Science","Digital and Technology":"Digital and Technology"},"countOne":"{start}–{end} of {count} tool"},"zh-CN":{"heading":"计算器","intro":"500 个工具，按名称或用途查找","search":"搜索名称或用途，例如 房贷、利润、单位换算…","searchLabel":"搜索计算器","all":"全部计算器","categories":"工具分类","results":"计算器","count":"第 {start}–{end} 项，共 {count} 个","clear":"清除","sort":"排列方式","recommended":"推荐排序","alphabetical":"名称排序","previous":"上一页","next":"下一页","page":"第 {page} / {pages} 页","none":"没有找到匹配的计算器","try":"试试更短的关键词，或切换分类","reset":"重置筛选","merchant":"商家利润","workspace":"工作台","menu":"菜单","privacy":"隐私说明","updates":"更新记录","methods":"计算方法","note":"在浏览器本地计算，结果仅供估算，不代替专业意见","new":"新","skip":"跳至计算器","domains":{"Finance":"金融与储蓄","Business":"商业与利润","Health":"健康与运动","Converters":"单位与货币换算","Home and Everyday":"家居与生活","Math and Time":"数学与日期","AI and Work-life":"AI 与工作","Science":"科学与工程","Digital and Technology":"数字与技术"},"countOne":"第 {start}–{end} 项，共 {count} 个"},"ja":{"heading":"計算ツール","intro":"500 ツール。名前や用途で探す","search":"名前や用途を検索：住宅ローン、利益、単位換算…","searchLabel":"計算ツールを検索","all":"すべてのツール","categories":"カテゴリー","results":"計算ツール","count":"{count} 件中 {start}–{end} 件","clear":"クリア","sort":"並べ替え","recommended":"おすすめ順","alphabetical":"名前順","previous":"前へ","next":"次へ","page":"{page} / {pages} ページ","none":"一致するツールがありません","try":"短いキーワードか別のカテゴリーをお試しください","reset":"絞り込みを解除","merchant":"販売利益","workspace":"ワークスペース","menu":"メニュー","privacy":"プライバシー","updates":"更新履歴","methods":"計算方法","note":"ブラウザ内で計算します。結果は目安で、専門的助言ではありません。","new":"新着","skip":"ツールへ移動","domains":{"Finance":"金融・貯蓄","Business":"ビジネス・利益","Health":"健康・運動","Converters":"単位・通貨換算","Home and Everyday":"暮らし・住まい","Math and Time":"数学・日付","AI and Work-life":"AI・仕事","Science":"科学・工学","Digital and Technology":"デジタル・技術"},"countOne":"{count} 件中 {start}–{end} 件"},"es":{"heading":"Calculadoras","intro":"500 herramientas. Busca por nombre o tarea.","search":"Buscar hipoteca, beneficios, conversión de unidades…","searchLabel":"Buscar calculadoras","all":"Todas las calculadoras","categories":"Categorías","results":"Calculadoras","count":"{start}–{end} de {count} herramientas","clear":"Borrar","sort":"Ordenar","recommended":"Recomendadas","alphabetical":"Nombre A–Z","previous":"Anterior","next":"Siguiente","page":"Página {page} de {pages}","none":"No hay coincidencias","try":"Prueba una búsqueda más corta u otra categoría.","reset":"Restablecer filtros","merchant":"Beneficio comercial","workspace":"Espacio de trabajo","menu":"Menú","privacy":"Privacidad","updates":"Novedades","methods":"Metodología","note":"Cálculos locales. Los resultados son estimaciones, no asesoramiento profesional.","new":"Nuevo","skip":"Ir a las calculadoras","domains":{"Finance":"Finanzas","Business":"Negocios","Health":"Salud","Converters":"Conversores","Home and Everyday":"Hogar y vida diaria","Math and Time":"Matemáticas y fechas","AI and Work-life":"IA y trabajo","Science":"Ciencia","Digital and Technology":"Tecnología digital"},"countOne":"{start}–{end} de {count} herramienta"},"fr":{"heading":"Calculatrices","intro":"500 outils. Recherchez par nom ou par besoin.","search":"Rechercher prêt, bénéfice, conversion…","searchLabel":"Rechercher des calculatrices","all":"Toutes les calculatrices","categories":"Catégories","results":"Calculatrices","count":"{start}–{end} sur {count} outils","clear":"Effacer","sort":"Trier","recommended":"Sélection","alphabetical":"Nom A–Z","previous":"Précédent","next":"Suivant","page":"Page {page} sur {pages}","none":"Aucun résultat","try":"Essayez un terme plus court ou une autre catégorie.","reset":"Réinitialiser les filtres","merchant":"Bénéfice commercial","workspace":"Espace de travail","menu":"Menu","privacy":"Confidentialité","updates":"Nouveautés","methods":"Méthodologie","note":"Calculs locaux. Les résultats sont des estimations, pas des conseils professionnels.","new":"Nouveau","skip":"Aller aux calculatrices","domains":{"Finance":"Finance","Business":"Entreprise","Health":"Santé","Converters":"Conversions","Home and Everyday":"Maison et quotidien","Math and Time":"Maths et dates","AI and Work-life":"IA et travail","Science":"Sciences","Digital and Technology":"Numérique et technologie"},"countOne":"{start}–{end} sur {count} outil"},"de":{"heading":"Rechner","intro":"500 Tools. Nach Name oder Aufgabe suchen.","search":"Kredit, Gewinn, Einheiten suchen…","searchLabel":"Rechner suchen","all":"Alle Rechner","categories":"Kategorien","results":"Rechner","count":"{start}–{end} von {count} Tools","clear":"Löschen","sort":"Sortieren","recommended":"Empfohlen","alphabetical":"Name A–Z","previous":"Zurück","next":"Weiter","page":"Seite {page} von {pages}","none":"Keine passenden Rechner","try":"Versuchen Sie einen kürzeren Begriff oder eine andere Kategorie.","reset":"Filter zurücksetzen","merchant":"Händlergewinn","workspace":"Arbeitsbereich","menu":"Menü","privacy":"Datenschutz","updates":"Neuigkeiten","methods":"Methodik","note":"Lokale Berechnungen. Ergebnisse sind Schätzungen, keine professionelle Beratung.","new":"Neu","skip":"Zu den Rechnern","domains":{"Finance":"Finanzen","Business":"Geschäft","Health":"Gesundheit","Converters":"Umrechner","Home and Everyday":"Haushalt und Alltag","Math and Time":"Mathematik und Zeit","AI and Work-life":"KI und Arbeit","Science":"Wissenschaft","Digital and Technology":"Digitaltechnik"},"countOne":"{start}–{end} von {count} Tool"},"pt":{"heading":"Calculadoras","intro":"500 ferramentas. Pesquise por nome ou tarefa.","search":"Pesquisar empréstimo, lucro, conversão…","searchLabel":"Pesquisar calculadoras","all":"Todas as calculadoras","categories":"Categorias","results":"Calculadoras","count":"{start}–{end} de {count} ferramentas","clear":"Limpar","sort":"Ordenar","recommended":"Recomendadas","alphabetical":"Nome A–Z","previous":"Anterior","next":"Próxima","page":"Página {page} de {pages}","none":"Nenhuma correspondência","try":"Tente um termo mais curto ou outra categoria.","reset":"Redefinir filtros","merchant":"Lucro comercial","workspace":"Área de trabalho","menu":"Menu","privacy":"Privacidade","updates":"Atualizações","methods":"Metodologia","note":"Cálculos locais. Os resultados são estimativas, não aconselhamento profissional.","new":"Novo","skip":"Ir às calculadoras","domains":{"Finance":"Finanças","Business":"Negócios","Health":"Saúde","Converters":"Conversores","Home and Everyday":"Casa e cotidiano","Math and Time":"Matemática e datas","AI and Work-life":"IA e trabalho","Science":"Ciência","Digital and Technology":"Tecnologia digital"},"countOne":"{start}–{end} de {count} ferramenta"},"id":{"heading":"Kalkulator","intro":"500 alat. Cari berdasarkan nama atau kebutuhan.","search":"Cari pinjaman, laba, konversi satuan…","searchLabel":"Cari kalkulator","all":"Semua kalkulator","categories":"Kategori","results":"Kalkulator","count":"{start}–{end} dari {count} alat","clear":"Hapus","sort":"Urutkan","recommended":"Rekomendasi","alphabetical":"Nama A–Z","previous":"Sebelumnya","next":"Berikutnya","page":"Halaman {page} dari {pages}","none":"Tidak ada hasil yang cocok","try":"Coba kata yang lebih singkat atau kategori lain.","reset":"Atur ulang filter","merchant":"Laba pedagang","workspace":"Ruang kerja","menu":"Menu","privacy":"Privasi","updates":"Pembaruan","methods":"Metodologi","note":"Perhitungan lokal. Hasil adalah perkiraan, bukan saran profesional.","new":"Baru","skip":"Ke kalkulator","domains":{"Finance":"Keuangan","Business":"Bisnis","Health":"Kesehatan","Converters":"Konversi","Home and Everyday":"Rumah dan keseharian","Math and Time":"Matematika dan waktu","AI and Work-life":"AI dan kerja","Science":"Sains","Digital and Technology":"Digital dan teknologi"},"countOne":"{start}–{end} dari {count} alat"},"ru":{"heading":"Калькуляторы","intro":"500 инструмента. Поиск по названию или задаче.","search":"Кредит, прибыль, перевод единиц…","searchLabel":"Поиск калькуляторов","all":"Все калькуляторы","categories":"Категории","results":"Калькуляторы","count":"{start}–{end} из {count}","clear":"Очистить","sort":"Сортировка","recommended":"Рекомендуемые","alphabetical":"По названию","previous":"Назад","next":"Далее","page":"Страница {page} из {pages}","none":"Ничего не найдено","try":"Попробуйте более короткий запрос или другую категорию.","reset":"Сбросить фильтры","merchant":"Прибыль продавца","workspace":"Рабочая область","menu":"Меню","privacy":"Конфиденциальность","updates":"Обновления","methods":"Методология","note":"Расчёты выполняются локально. Результаты — оценки, а не профессиональные рекомендации.","new":"Новое","skip":"К калькуляторам","domains":{"Finance":"Финансы","Business":"Бизнес","Health":"Здоровье","Converters":"Конвертеры","Home and Everyday":"Дом и быт","Math and Time":"Математика и даты","AI and Work-life":"ИИ и работа","Science":"Наука","Digital and Technology":"Цифровые технологии"},"countOne":"{start}–{end} из {count}"},"ar":{"heading":"الحاسبات","intro":"500 أداة. ابحث بالاسم أو المهمة.","search":"ابحث عن القروض أو الأرباح أو تحويل الوحدات…","searchLabel":"البحث عن الحاسبات","all":"كل الحاسبات","categories":"الفئات","results":"الحاسبات","count":"{start}–{end} من {count} أداة","clear":"مسح","sort":"الترتيب","recommended":"مقترحة","alphabetical":"حسب الاسم","previous":"السابق","next":"التالي","page":"صفحة {page} من {pages}","none":"لا توجد نتائج مطابقة","try":"جرّب عبارة أقصر أو فئة أخرى.","reset":"إعادة ضبط المرشحات","merchant":"أرباح التاجر","workspace":"مساحة العمل","menu":"القائمة","privacy":"الخصوصية","updates":"التحديثات","methods":"المنهجية","note":"الحسابات محلية. النتائج تقديرية وليست نصيحة مهنية.","new":"جديد","skip":"الانتقال إلى الحاسبات","domains":{"Finance":"المال","Business":"الأعمال","Health":"الصحة","Converters":"التحويلات","Home and Everyday":"المنزل والحياة اليومية","Math and Time":"الرياضيات والتواريخ","AI and Work-life":"الذكاء الاصطناعي والعمل","Science":"العلوم","Digital and Technology":"التقنية الرقمية"},"countOne":"{start}–{end} من {count} أداة"},"ur":{"heading":"کیلکولیٹرز","intro":"500 ٹولز۔ نام یا کام کے مطابق تلاش کریں۔","search":"قرض، منافع، اکائی کی تبدیلی تلاش کریں…","searchLabel":"کیلکولیٹر تلاش کریں","all":"تمام کیلکولیٹرز","categories":"زمرے","results":"کیلکولیٹرز","count":"{count} میں سے {start}–{end}","clear":"صاف کریں","sort":"ترتیب","recommended":"تجویز کردہ","alphabetical":"نام کے مطابق","previous":"پچھلا","next":"اگلا","page":"صفحہ {page} از {pages}","none":"کوئی مماثل کیلکولیٹر نہیں","try":"مختصر لفظ یا دوسرا زمرہ آزمائیں۔","reset":"فلٹر ری سیٹ","merchant":"تاجر کا منافع","workspace":"ورک اسپیس","menu":"مینو","privacy":"رازداری","updates":"تازہ کاریاں","methods":"طریقۂ کار","note":"حساب مقامی طور پر ہوتا ہے۔ نتائج تخمینے ہیں، پیشہ ورانہ مشورہ نہیں۔","new":"نیا","skip":"کیلکولیٹر پر جائیں","domains":{"Finance":"مالیات","Business":"کاروبار","Health":"صحت","Converters":"تبدیلیاں","Home and Everyday":"گھر اور روزمرہ","Math and Time":"ریاضی اور تاریخیں","AI and Work-life":"اے آئی اور کام","Science":"سائنس","Digital and Technology":"ڈیجیٹل ٹیکنالوجی"},"countOne":"{count} میں سے {start}–{end}"},"hi":{"heading":"कैलकुलेटर","intro":"500 टूल। नाम या काम से खोजें।","search":"ऋण, लाभ, इकाई परिवर्तन खोजें…","searchLabel":"कैलकुलेटर खोजें","all":"सभी कैलकुलेटर","categories":"श्रेणियाँ","results":"कैलकुलेटर","count":"{count} में से {start}–{end}","clear":"मिटाएँ","sort":"क्रम","recommended":"सुझाए गए","alphabetical":"नाम के अनुसार","previous":"पिछला","next":"अगला","page":"पृष्ठ {page} / {pages}","none":"कोई मिलान नहीं","try":"छोटा शब्द या दूसरी श्रेणी आज़माएँ।","reset":"फ़िल्टर रीसेट","merchant":"व्यापारी लाभ","workspace":"वर्कस्पेस","menu":"मेनू","privacy":"गोपनीयता","updates":"अपडेट","methods":"कार्यप्रणाली","note":"गणना ब्राउज़र में होती है। परिणाम अनुमान हैं, पेशेवर सलाह नहीं।","new":"नया","skip":"कैलकुलेटर पर जाएँ","domains":{"Finance":"वित्त","Business":"व्यवसाय","Health":"स्वास्थ्य","Converters":"रूपांतरण","Home and Everyday":"घर और दैनिक जीवन","Math and Time":"गणित और तारीख","AI and Work-life":"AI और काम","Science":"विज्ञान","Digital and Technology":"डिजिटल और तकनीक"},"countOne":"{count} में से {start}–{end}"},"bn":{"heading":"ক্যালকুলেটর","intro":"500টি টুল। নাম বা কাজ দিয়ে খুঁজুন।","search":"ঋণ, লাভ, একক রূপান্তর খুঁজুন…","searchLabel":"ক্যালকুলেটর খুঁজুন","all":"সব ক্যালকুলেটর","categories":"বিভাগ","results":"ক্যালকুলেটর","count":"{count}টির মধ্যে {start}–{end}","clear":"মুছুন","sort":"সাজান","recommended":"প্রস্তাবিত","alphabetical":"নাম অনুযায়ী","previous":"আগের","next":"পরের","page":"পৃষ্ঠা {page} / {pages}","none":"মিল পাওয়া যায়নি","try":"ছোট শব্দ বা অন্য বিভাগ চেষ্টা করুন।","reset":"ফিল্টার রিসেট","merchant":"ব্যবসার লাভ","workspace":"ওয়ার্কস্পেস","menu":"মেনু","privacy":"গোপনীয়তা","updates":"আপডেট","methods":"পদ্ধতি","note":"হিসাব ব্রাউজারেই হয়। ফলাফল অনুমান, পেশাগত পরামর্শ নয়।","new":"নতুন","skip":"ক্যালকুলেটরে যান","domains":{"Finance":"অর্থ","Business":"ব্যবসা","Health":"স্বাস্থ্য","Converters":"রূপান্তর","Home and Everyday":"বাড়ি ও দৈনন্দিন","Math and Time":"গণিত ও তারিখ","AI and Work-life":"AI ও কাজ","Science":"বিজ্ঞান","Digital and Technology":"ডিজিটাল প্রযুক্তি"},"countOne":"{count}টির মধ্যে {start}–{end}"},"mr":{"heading":"कॅल्क्युलेटर","intro":"500 साधने. नाव किंवा कामानुसार शोधा.","search":"कर्ज, नफा, एकक रूपांतरण शोधा…","searchLabel":"कॅल्क्युलेटर शोधा","all":"सर्व कॅल्क्युलेटर","categories":"वर्ग","results":"कॅल्क्युलेटर","count":"{count} पैकी {start}–{end}","clear":"साफ करा","sort":"क्रम","recommended":"शिफारस केलेले","alphabetical":"नावानुसार","previous":"मागील","next":"पुढील","page":"पृष्ठ {page} / {pages}","none":"जुळणारे साधन नाही","try":"लहान शब्द किंवा दुसरा वर्ग वापरा.","reset":"फिल्टर रीसेट","merchant":"व्यापारी नफा","workspace":"वर्कस्पेस","menu":"मेनू","privacy":"गोपनीयता","updates":"अद्यतने","methods":"पद्धत","note":"गणना ब्राउझरमध्ये होते. निकाल अंदाज आहेत, व्यावसायिक सल्ला नाही.","new":"नवीन","skip":"कॅल्क्युलेटरकडे जा","domains":{"Finance":"वित्त","Business":"व्यवसाय","Health":"आरोग्य","Converters":"रूपांतरण","Home and Everyday":"घर आणि दैनंदिन","Math and Time":"गणित आणि तारीख","AI and Work-life":"AI आणि काम","Science":"विज्ञान","Digital and Technology":"डिजिटल आणि तंत्रज्ञान"},"countOne":"{count} पैकी {start}–{end}"},"vi":{"heading":"Máy tính","intro":"500 công cụ. Tìm theo tên hoặc nhu cầu.","search":"Tìm khoản vay, lợi nhuận, đổi đơn vị…","searchLabel":"Tìm máy tính","all":"Tất cả máy tính","categories":"Danh mục","results":"Máy tính","count":"{start}–{end} trong {count} công cụ","clear":"Xóa","sort":"Sắp xếp","recommended":"Đề xuất","alphabetical":"Tên A–Z","previous":"Trước","next":"Sau","page":"Trang {page} / {pages}","none":"Không có kết quả phù hợp","try":"Thử từ khóa ngắn hơn hoặc danh mục khác.","reset":"Đặt lại bộ lọc","merchant":"Lợi nhuận bán hàng","workspace":"Không gian làm việc","menu":"Menu","privacy":"Quyền riêng tư","updates":"Cập nhật","methods":"Phương pháp","note":"Tính toán tại máy. Kết quả chỉ là ước tính, không phải tư vấn chuyên môn.","new":"Mới","skip":"Đến máy tính","domains":{"Finance":"Tài chính","Business":"Kinh doanh","Health":"Sức khỏe","Converters":"Chuyển đổi","Home and Everyday":"Nhà cửa và đời sống","Math and Time":"Toán và ngày tháng","AI and Work-life":"AI và công việc","Science":"Khoa học","Digital and Technology":"Kỹ thuật số và công nghệ"},"countOne":"{start}–{end} trong {count} công cụ"},"pcm":{"heading":"Calculators","intro":"500 tools. Search by name or wetin you wan do.","search":"Search loan, profit, unit conversion…","searchLabel":"Search calculators","all":"All calculators","categories":"Categories","results":"Calculators","count":"{start}–{end} of {count} tools","clear":"Clear","sort":"Sort results","recommended":"Recommended","alphabetical":"Name A–Z","previous":"Previous","next":"Next","page":"Page {page} of {pages}","none":"No calculator match","try":"Try shorter word or another category.","reset":"Reset filters","merchant":"Merchant profit","workspace":"Workspace","menu":"Menu","privacy":"Privacy","updates":"Updates","methods":"Method","note":"Calculations dey happen locally. Results na estimates, no be professional advice.","new":"New","skip":"Go to calculators","domains":{"Finance":"Finance","Business":"Business","Health":"Health","Converters":"Converters","Home and Everyday":"Home and everyday","Math and Time":"Math and time","AI and Work-life":"AI and work","Science":"Science","Digital and Technology":"Digital and tech"},"countOne":"{start}–{end} of {count} tool"},"sw":{"heading":"Vikokotoo","intro":"Zana 500. Tafuta kwa jina au kazi.","search":"Tafuta mkopo, faida, ubadilishaji wa vipimo…","searchLabel":"Tafuta vikokotoo","all":"Vikokotoo vyote","categories":"Kategoria","results":"Vikokotoo","count":"{start}–{end} kati ya {count}","clear":"Futa","sort":"Panga","recommended":"Zilizopendekezwa","alphabetical":"Jina A–Z","previous":"Iliyotangulia","next":"Inayofuata","page":"Ukurasa {page} kati ya {pages}","none":"Hakuna matokeo","try":"Jaribu neno fupi au kategoria nyingine.","reset":"Weka upya vichujio","merchant":"Faida ya biashara","workspace":"Eneo la kazi","menu":"Menyu","privacy":"Faragha","updates":"Masasisho","methods":"Mbinu","note":"Hesabu hufanyika kwenye kifaa. Matokeo ni makadirio, si ushauri wa kitaalamu.","new":"Mpya","skip":"Nenda kwa vikokotoo","domains":{"Finance":"Fedha","Business":"Biashara","Health":"Afya","Converters":"Ubadilishaji","Home and Everyday":"Nyumbani na kila siku","Math and Time":"Hisabati na tarehe","AI and Work-life":"AI na kazi","Science":"Sayansi","Digital and Technology":"Teknolojia ya kidijitali"},"countOne":"{start}–{end} kati ya {count}"},"ha":{"heading":"Kalkuleta","intro":"Kayan aiki 500. Nemo ta suna ko aiki.","search":"Nemo bashi, riba, canjin raka’a…","searchLabel":"Nemo kalkuleta","all":"Duk kalkuletoci","categories":"Rukuni","results":"Kalkuleta","count":"{start}–{end} daga {count}","clear":"Goge","sort":"Jeri","recommended":"Shawarwari","alphabetical":"Suna A–Z","previous":"Na baya","next":"Na gaba","page":"Shafi {page} na {pages}","none":"Babu sakamako","try":"Gwada gajeriyar kalma ko wani rukuni.","reset":"Sake saita tacewa","merchant":"Ribar kasuwanci","workspace":"Wurin aiki","menu":"Menu","privacy":"Sirri","updates":"Sabuntawa","methods":"Hanya","note":"Ana lissafi a na’urarka. Sakamako kimantawa ne, ba shawarar ƙwararre ba.","new":"Sabo","skip":"Je kalkuleta","domains":{"Finance":"Kuɗi","Business":"Kasuwanci","Health":"Lafiya","Converters":"Canji","Home and Everyday":"Gida da rayuwa","Math and Time":"Lissafi da lokaci","AI and Work-life":"AI da aiki","Science":"Kimiyya","Digital and Technology":"Fasahar dijital"},"countOne":"{start}–{end} daga {count}"},"te":{"heading":"క్యాలిక్యులేటర్లు","intro":"500 టూల్స్. పేరు లేదా పని ఆధారంగా వెతకండి.","search":"లోన్, లాభం, యూనిట్ మార్పిడి వెతకండి…","searchLabel":"క్యాలిక్యులేటర్లు వెతకండి","all":"అన్ని క్యాలిక్యులేటర్లు","categories":"వర్గాలు","results":"క్యాలిక్యులేటర్లు","count":"{count}లో {start}–{end}","clear":"తొలగించు","sort":"క్రమం","recommended":"సూచించినవి","alphabetical":"పేరు క్రమం","previous":"మునుపటి","next":"తదుపరి","page":"పేజీ {page} / {pages}","none":"సరిపోలే ఫలితాలు లేవు","try":"చిన్న పదం లేదా మరో వర్గం ప్రయత్నించండి.","reset":"ఫిల్టర్లు రీసెట్","merchant":"వ్యాపారి లాభం","workspace":"వర్క్‌స్పేస్","menu":"మెను","privacy":"గోప్యత","updates":"నవీకరణలు","methods":"పద్ధతి","note":"లెక్కలు మీ బ్రౌజర్‌లోనే జరుగుతాయి. ఫలితాలు అంచనాలు, వృత్తిపరమైన సలహా కాదు.","new":"కొత్త","skip":"క్యాలిక్యులేటర్లకు వెళ్ళండి","domains":{"Finance":"ఆర్థికం","Business":"వ్యాపారం","Health":"ఆరోగ్యం","Converters":"మార్పిడి","Home and Everyday":"ఇల్లు మరియు దైనందిన","Math and Time":"గణితం మరియు తేదీలు","AI and Work-life":"AI మరియు పని","Science":"విజ్ఞానం","Digital and Technology":"డిజిటల్ సాంకేతికత"},"countOne":"{count}లో {start}–{end}"},"tr":{"heading":"Hesaplayıcılar","intro":"500 araç. Ada veya göreve göre arayın.","search":"Kredi, kâr, birim dönüşümü ara…","searchLabel":"Hesaplayıcı ara","all":"Tüm hesaplayıcılar","categories":"Kategoriler","results":"Hesaplayıcılar","count":"{count} araçtan {start}–{end}","clear":"Temizle","sort":"Sırala","recommended":"Önerilen","alphabetical":"Ad A–Z","previous":"Önceki","next":"Sonraki","page":"Sayfa {page} / {pages}","none":"Eşleşen hesaplayıcı yok","try":"Daha kısa bir kelime veya başka kategori deneyin.","reset":"Filtreleri sıfırla","merchant":"Satıcı kârı","workspace":"Çalışma alanı","menu":"Menü","privacy":"Gizlilik","updates":"Güncellemeler","methods":"Metodoloji","note":"Hesaplamalar cihazınızda yapılır. Sonuçlar tahmindir, profesyonel tavsiye değildir.","new":"Yeni","skip":"Hesaplayıcılara geç","domains":{"Finance":"Finans","Business":"İş","Health":"Sağlık","Converters":"Dönüştürücüler","Home and Everyday":"Ev ve günlük yaşam","Math and Time":"Matematik ve tarihler","AI and Work-life":"Yapay zekâ ve iş","Science":"Bilim","Digital and Technology":"Dijital teknoloji"},"countOne":"{count} araçtan {start}–{end}"}};
+window.CMHomeCopy = {"en":{"heading":"Calculators","intro":"500 tools. Find yours by name or task.","search":"Search calculators","searchLabel":"Search calculators","all":"All calculators","categories":"Categories","results":"Calculators","count":"{start}–{end} of {count} tools","clear":"Clear","sort":"Sort results","recommended":"Recommended","alphabetical":"Name A–Z","previous":"Previous","next":"Next","page":"Page {page} of {pages}","none":"No matching calculators","try":"Try a shorter search or a different category.","reset":"Reset filters","merchant":"Merchant profit","workspace":"Workspace","menu":"Menu","privacy":"Privacy","updates":"Updates","methods":"Methodology","note":"Local calculations. Results are estimates, not professional advice.","new":"New","skip":"Skip to calculators","domains":{"Finance":"Finance","Business":"Business","Health":"Health","Converters":"Converters","Home and Everyday":"Home and Everyday","Math and Time":"Math and Time","AI and Work-life":"AI and Work-life","Science":"Science","Digital and Technology":"Digital and Technology"},"countOne":"{start}–{end} of {count} tool"},"zh-CN":{"heading":"计算器","intro":"500 个工具，按名称或用途查找","search":"搜索计算器","searchLabel":"搜索计算器","all":"全部计算器","categories":"工具分类","results":"计算器","count":"第 {start}–{end} 项，共 {count} 个","clear":"清除","sort":"排列方式","recommended":"推荐排序","alphabetical":"名称排序","previous":"上一页","next":"下一页","page":"第 {page} / {pages} 页","none":"没有找到匹配的计算器","try":"试试更短的关键词，或切换分类","reset":"重置筛选","merchant":"商家利润","workspace":"工作台","menu":"菜单","privacy":"隐私说明","updates":"更新记录","methods":"计算方法","note":"在浏览器本地计算，结果仅供估算，不代替专业意见","new":"新","skip":"跳至计算器","domains":{"Finance":"金融与储蓄","Business":"商业与利润","Health":"健康与运动","Converters":"单位与货币换算","Home and Everyday":"家居与生活","Math and Time":"数学与日期","AI and Work-life":"AI 与工作","Science":"科学与工程","Digital and Technology":"数字与技术"},"countOne":"第 {start}–{end} 项，共 {count} 个"},"ja":{"heading":"計算ツール","intro":"500 ツール。名前や用途で探す","search":"計算機を検索","searchLabel":"計算ツールを検索","all":"すべてのツール","categories":"カテゴリー","results":"計算ツール","count":"{count} 件中 {start}–{end} 件","clear":"クリア","sort":"並べ替え","recommended":"おすすめ順","alphabetical":"名前順","previous":"前へ","next":"次へ","page":"{page} / {pages} ページ","none":"一致するツールがありません","try":"短いキーワードか別のカテゴリーをお試しください","reset":"絞り込みを解除","merchant":"販売利益","workspace":"ワークスペース","menu":"メニュー","privacy":"プライバシー","updates":"更新履歴","methods":"計算方法","note":"ブラウザ内で計算します。結果は目安で、専門的助言ではありません。","new":"新着","skip":"ツールへ移動","domains":{"Finance":"金融・貯蓄","Business":"ビジネス・利益","Health":"健康・運動","Converters":"単位・通貨換算","Home and Everyday":"暮らし・住まい","Math and Time":"数学・日付","AI and Work-life":"AI・仕事","Science":"科学・工学","Digital and Technology":"デジタル・技術"},"countOne":"{count} 件中 {start}–{end} 件"},"es":{"heading":"Calculadoras","intro":"500 herramientas. Busca por nombre o tarea.","search":"Buscar calculadoras","searchLabel":"Buscar calculadoras","all":"Todas las calculadoras","categories":"Categorías","results":"Calculadoras","count":"{start}–{end} de {count} herramientas","clear":"Borrar","sort":"Ordenar","recommended":"Recomendadas","alphabetical":"Nombre A–Z","previous":"Anterior","next":"Siguiente","page":"Página {page} de {pages}","none":"No hay coincidencias","try":"Prueba una búsqueda más corta u otra categoría.","reset":"Restablecer filtros","merchant":"Beneficio comercial","workspace":"Espacio de trabajo","menu":"Menú","privacy":"Privacidad","updates":"Novedades","methods":"Metodología","note":"Cálculos locales. Los resultados son estimaciones, no asesoramiento profesional.","new":"Nuevo","skip":"Ir a las calculadoras","domains":{"Finance":"Finanzas","Business":"Negocios","Health":"Salud","Converters":"Conversores","Home and Everyday":"Hogar y vida diaria","Math and Time":"Matemáticas y fechas","AI and Work-life":"IA y trabajo","Science":"Ciencia","Digital and Technology":"Tecnología digital"},"countOne":"{start}–{end} de {count} herramienta"},"fr":{"heading":"Calculatrices","intro":"500 outils. Recherchez par nom ou par besoin.","search":"Chercher un calcul","searchLabel":"Rechercher des calculatrices","all":"Toutes les calculatrices","categories":"Catégories","results":"Calculatrices","count":"{start}–{end} sur {count} outils","clear":"Effacer","sort":"Trier","recommended":"Sélection","alphabetical":"Nom A–Z","previous":"Précédent","next":"Suivant","page":"Page {page} sur {pages}","none":"Aucun résultat","try":"Essayez un terme plus court ou une autre catégorie.","reset":"Réinitialiser les filtres","merchant":"Bénéfice commercial","workspace":"Espace de travail","menu":"Menu","privacy":"Confidentialité","updates":"Nouveautés","methods":"Méthodologie","note":"Calculs locaux. Les résultats sont des estimations, pas des conseils professionnels.","new":"Nouveau","skip":"Aller aux calculatrices","domains":{"Finance":"Finance","Business":"Entreprise","Health":"Santé","Converters":"Conversions","Home and Everyday":"Maison et quotidien","Math and Time":"Maths et dates","AI and Work-life":"IA et travail","Science":"Sciences","Digital and Technology":"Numérique et technologie"},"countOne":"{start}–{end} sur {count} outil"},"de":{"heading":"Rechner","intro":"500 Tools. Nach Name oder Aufgabe suchen.","search":"Rechner suchen","searchLabel":"Rechner suchen","all":"Alle Rechner","categories":"Kategorien","results":"Rechner","count":"{start}–{end} von {count} Tools","clear":"Löschen","sort":"Sortieren","recommended":"Empfohlen","alphabetical":"Name A–Z","previous":"Zurück","next":"Weiter","page":"Seite {page} von {pages}","none":"Keine passenden Rechner","try":"Versuchen Sie einen kürzeren Begriff oder eine andere Kategorie.","reset":"Filter zurücksetzen","merchant":"Händlergewinn","workspace":"Arbeitsbereich","menu":"Menü","privacy":"Datenschutz","updates":"Neuigkeiten","methods":"Methodik","note":"Lokale Berechnungen. Ergebnisse sind Schätzungen, keine professionelle Beratung.","new":"Neu","skip":"Zu den Rechnern","domains":{"Finance":"Finanzen","Business":"Geschäft","Health":"Gesundheit","Converters":"Umrechner","Home and Everyday":"Haushalt und Alltag","Math and Time":"Mathematik und Zeit","AI and Work-life":"KI und Arbeit","Science":"Wissenschaft","Digital and Technology":"Digitaltechnik"},"countOne":"{start}–{end} von {count} Tool"},"pt":{"heading":"Calculadoras","intro":"500 ferramentas. Pesquise por nome ou tarefa.","search":"Pesquisar calculadoras","searchLabel":"Pesquisar calculadoras","all":"Todas as calculadoras","categories":"Categorias","results":"Calculadoras","count":"{start}–{end} de {count} ferramentas","clear":"Limpar","sort":"Ordenar","recommended":"Recomendadas","alphabetical":"Nome A–Z","previous":"Anterior","next":"Próxima","page":"Página {page} de {pages}","none":"Nenhuma correspondência","try":"Tente um termo mais curto ou outra categoria.","reset":"Redefinir filtros","merchant":"Lucro comercial","workspace":"Área de trabalho","menu":"Menu","privacy":"Privacidade","updates":"Atualizações","methods":"Metodologia","note":"Cálculos locais. Os resultados são estimativas, não aconselhamento profissional.","new":"Novo","skip":"Ir às calculadoras","domains":{"Finance":"Finanças","Business":"Negócios","Health":"Saúde","Converters":"Conversores","Home and Everyday":"Casa e cotidiano","Math and Time":"Matemática e datas","AI and Work-life":"IA e trabalho","Science":"Ciência","Digital and Technology":"Tecnologia digital"},"countOne":"{start}–{end} de {count} ferramenta"},"id":{"heading":"Kalkulator","intro":"500 alat. Cari berdasarkan nama atau kebutuhan.","search":"Cari kalkulator","searchLabel":"Cari kalkulator","all":"Semua kalkulator","categories":"Kategori","results":"Kalkulator","count":"{start}–{end} dari {count} alat","clear":"Hapus","sort":"Urutkan","recommended":"Rekomendasi","alphabetical":"Nama A–Z","previous":"Sebelumnya","next":"Berikutnya","page":"Halaman {page} dari {pages}","none":"Tidak ada hasil yang cocok","try":"Coba kata yang lebih singkat atau kategori lain.","reset":"Atur ulang filter","merchant":"Laba pedagang","workspace":"Ruang kerja","menu":"Menu","privacy":"Privasi","updates":"Pembaruan","methods":"Metodologi","note":"Perhitungan lokal. Hasil adalah perkiraan, bukan saran profesional.","new":"Baru","skip":"Ke kalkulator","domains":{"Finance":"Keuangan","Business":"Bisnis","Health":"Kesehatan","Converters":"Konversi","Home and Everyday":"Rumah dan keseharian","Math and Time":"Matematika dan waktu","AI and Work-life":"AI dan kerja","Science":"Sains","Digital and Technology":"Digital dan teknologi"},"countOne":"{start}–{end} dari {count} alat"},"ru":{"heading":"Калькуляторы","intro":"500 инструмента. Поиск по названию или задаче.","search":"Найти калькулятор","searchLabel":"Поиск калькуляторов","all":"Все калькуляторы","categories":"Категории","results":"Калькуляторы","count":"{start}–{end} из {count}","clear":"Очистить","sort":"Сортировка","recommended":"Рекомендуемые","alphabetical":"По названию","previous":"Назад","next":"Далее","page":"Страница {page} из {pages}","none":"Ничего не найдено","try":"Попробуйте более короткий запрос или другую категорию.","reset":"Сбросить фильтры","merchant":"Прибыль продавца","workspace":"Рабочая область","menu":"Меню","privacy":"Конфиденциальность","updates":"Обновления","methods":"Методология","note":"Расчёты выполняются локально. Результаты — оценки, а не профессиональные рекомендации.","new":"Новое","skip":"К калькуляторам","domains":{"Finance":"Финансы","Business":"Бизнес","Health":"Здоровье","Converters":"Конвертеры","Home and Everyday":"Дом и быт","Math and Time":"Математика и даты","AI and Work-life":"ИИ и работа","Science":"Наука","Digital and Technology":"Цифровые технологии"},"countOne":"{start}–{end} из {count}"},"ar":{"heading":"الحاسبات","intro":"500 أداة. ابحث بالاسم أو المهمة.","search":"ابحث في الحاسبات","searchLabel":"البحث عن الحاسبات","all":"كل الحاسبات","categories":"الفئات","results":"الحاسبات","count":"{start}–{end} من {count} أداة","clear":"مسح","sort":"الترتيب","recommended":"مقترحة","alphabetical":"حسب الاسم","previous":"السابق","next":"التالي","page":"صفحة {page} من {pages}","none":"لا توجد نتائج مطابقة","try":"جرّب عبارة أقصر أو فئة أخرى.","reset":"إعادة ضبط المرشحات","merchant":"أرباح التاجر","workspace":"مساحة العمل","menu":"القائمة","privacy":"الخصوصية","updates":"التحديثات","methods":"المنهجية","note":"الحسابات محلية. النتائج تقديرية وليست نصيحة مهنية.","new":"جديد","skip":"الانتقال إلى الحاسبات","domains":{"Finance":"المال","Business":"الأعمال","Health":"الصحة","Converters":"التحويلات","Home and Everyday":"المنزل والحياة اليومية","Math and Time":"الرياضيات والتواريخ","AI and Work-life":"الذكاء الاصطناعي والعمل","Science":"العلوم","Digital and Technology":"التقنية الرقمية"},"countOne":"{start}–{end} من {count} أداة"},"ur":{"heading":"کیلکولیٹرز","intro":"500 ٹولز۔ نام یا کام کے مطابق تلاش کریں۔","search":"کیلکولیٹر تلاش کریں","searchLabel":"کیلکولیٹر تلاش کریں","all":"تمام کیلکولیٹرز","categories":"زمرے","results":"کیلکولیٹرز","count":"{count} میں سے {start}–{end}","clear":"صاف کریں","sort":"ترتیب","recommended":"تجویز کردہ","alphabetical":"نام کے مطابق","previous":"پچھلا","next":"اگلا","page":"صفحہ {page} از {pages}","none":"کوئی مماثل کیلکولیٹر نہیں","try":"مختصر لفظ یا دوسرا زمرہ آزمائیں۔","reset":"فلٹر ری سیٹ","merchant":"تاجر کا منافع","workspace":"ورک اسپیس","menu":"مینو","privacy":"رازداری","updates":"تازہ کاریاں","methods":"طریقۂ کار","note":"حساب مقامی طور پر ہوتا ہے۔ نتائج تخمینے ہیں، پیشہ ورانہ مشورہ نہیں۔","new":"نیا","skip":"کیلکولیٹر پر جائیں","domains":{"Finance":"مالیات","Business":"کاروبار","Health":"صحت","Converters":"تبدیلیاں","Home and Everyday":"گھر اور روزمرہ","Math and Time":"ریاضی اور تاریخیں","AI and Work-life":"اے آئی اور کام","Science":"سائنس","Digital and Technology":"ڈیجیٹل ٹیکنالوجی"},"countOne":"{count} میں سے {start}–{end}"},"hi":{"heading":"कैलकुलेटर","intro":"500 टूल। नाम या काम से खोजें।","search":"कैलकुलेटर खोजें","searchLabel":"कैलकुलेटर खोजें","all":"सभी कैलकुलेटर","categories":"श्रेणियाँ","results":"कैलकुलेटर","count":"{count} में से {start}–{end}","clear":"मिटाएँ","sort":"क्रम","recommended":"सुझाए गए","alphabetical":"नाम के अनुसार","previous":"पिछला","next":"अगला","page":"पृष्ठ {page} / {pages}","none":"कोई मिलान नहीं","try":"छोटा शब्द या दूसरी श्रेणी आज़माएँ।","reset":"फ़िल्टर रीसेट","merchant":"व्यापारी लाभ","workspace":"वर्कस्पेस","menu":"मेनू","privacy":"गोपनीयता","updates":"अपडेट","methods":"कार्यप्रणाली","note":"गणना ब्राउज़र में होती है। परिणाम अनुमान हैं, पेशेवर सलाह नहीं।","new":"नया","skip":"कैलकुलेटर पर जाएँ","domains":{"Finance":"वित्त","Business":"व्यवसाय","Health":"स्वास्थ्य","Converters":"रूपांतरण","Home and Everyday":"घर और दैनिक जीवन","Math and Time":"गणित और तारीख","AI and Work-life":"AI और काम","Science":"विज्ञान","Digital and Technology":"डिजिटल और तकनीक"},"countOne":"{count} में से {start}–{end}"},"bn":{"heading":"ক্যালকুলেটর","intro":"500টি টুল। নাম বা কাজ দিয়ে খুঁজুন।","search":"ক্যালকুলেটর খুঁজুন","searchLabel":"ক্যালকুলেটর খুঁজুন","all":"সব ক্যালকুলেটর","categories":"বিভাগ","results":"ক্যালকুলেটর","count":"{count}টির মধ্যে {start}–{end}","clear":"মুছুন","sort":"সাজান","recommended":"প্রস্তাবিত","alphabetical":"নাম অনুযায়ী","previous":"আগের","next":"পরের","page":"পৃষ্ঠা {page} / {pages}","none":"মিল পাওয়া যায়নি","try":"ছোট শব্দ বা অন্য বিভাগ চেষ্টা করুন।","reset":"ফিল্টার রিসেট","merchant":"ব্যবসার লাভ","workspace":"ওয়ার্কস্পেস","menu":"মেনু","privacy":"গোপনীয়তা","updates":"আপডেট","methods":"পদ্ধতি","note":"হিসাব ব্রাউজারেই হয়। ফলাফল অনুমান, পেশাগত পরামর্শ নয়।","new":"নতুন","skip":"ক্যালকুলেটরে যান","domains":{"Finance":"অর্থ","Business":"ব্যবসা","Health":"স্বাস্থ্য","Converters":"রূপান্তর","Home and Everyday":"বাড়ি ও দৈনন্দিন","Math and Time":"গণিত ও তারিখ","AI and Work-life":"AI ও কাজ","Science":"বিজ্ঞান","Digital and Technology":"ডিজিটাল প্রযুক্তি"},"countOne":"{count}টির মধ্যে {start}–{end}"},"mr":{"heading":"कॅल्क्युलेटर","intro":"500 साधने. नाव किंवा कामानुसार शोधा.","search":"कॅल्क्युलेटर शोधा","searchLabel":"कॅल्क्युलेटर शोधा","all":"सर्व कॅल्क्युलेटर","categories":"वर्ग","results":"कॅल्क्युलेटर","count":"{count} पैकी {start}–{end}","clear":"साफ करा","sort":"क्रम","recommended":"शिफारस केलेले","alphabetical":"नावानुसार","previous":"मागील","next":"पुढील","page":"पृष्ठ {page} / {pages}","none":"जुळणारे साधन नाही","try":"लहान शब्द किंवा दुसरा वर्ग वापरा.","reset":"फिल्टर रीसेट","merchant":"व्यापारी नफा","workspace":"वर्कस्पेस","menu":"मेनू","privacy":"गोपनीयता","updates":"अद्यतने","methods":"पद्धत","note":"गणना ब्राउझरमध्ये होते. निकाल अंदाज आहेत, व्यावसायिक सल्ला नाही.","new":"नवीन","skip":"कॅल्क्युलेटरकडे जा","domains":{"Finance":"वित्त","Business":"व्यवसाय","Health":"आरोग्य","Converters":"रूपांतरण","Home and Everyday":"घर आणि दैनंदिन","Math and Time":"गणित आणि तारीख","AI and Work-life":"AI आणि काम","Science":"विज्ञान","Digital and Technology":"डिजिटल आणि तंत्रज्ञान"},"countOne":"{count} पैकी {start}–{end}"},"vi":{"heading":"Máy tính","intro":"500 công cụ. Tìm theo tên hoặc nhu cầu.","search":"Tìm máy tính","searchLabel":"Tìm máy tính","all":"Tất cả máy tính","categories":"Danh mục","results":"Máy tính","count":"{start}–{end} trong {count} công cụ","clear":"Xóa","sort":"Sắp xếp","recommended":"Đề xuất","alphabetical":"Tên A–Z","previous":"Trước","next":"Sau","page":"Trang {page} / {pages}","none":"Không có kết quả phù hợp","try":"Thử từ khóa ngắn hơn hoặc danh mục khác.","reset":"Đặt lại bộ lọc","merchant":"Lợi nhuận bán hàng","workspace":"Không gian làm việc","menu":"Menu","privacy":"Quyền riêng tư","updates":"Cập nhật","methods":"Phương pháp","note":"Tính toán tại máy. Kết quả chỉ là ước tính, không phải tư vấn chuyên môn.","new":"Mới","skip":"Đến máy tính","domains":{"Finance":"Tài chính","Business":"Kinh doanh","Health":"Sức khỏe","Converters":"Chuyển đổi","Home and Everyday":"Nhà cửa và đời sống","Math and Time":"Toán và ngày tháng","AI and Work-life":"AI và công việc","Science":"Khoa học","Digital and Technology":"Kỹ thuật số và công nghệ"},"countOne":"{start}–{end} trong {count} công cụ"},"pcm":{"heading":"Calculators","intro":"500 tools. Search by name or wetin you wan do.","search":"Search calculator","searchLabel":"Search calculators","all":"All calculators","categories":"Categories","results":"Calculators","count":"{start}–{end} of {count} tools","clear":"Clear","sort":"Sort results","recommended":"Recommended","alphabetical":"Name A–Z","previous":"Previous","next":"Next","page":"Page {page} of {pages}","none":"No calculator match","try":"Try shorter word or another category.","reset":"Reset filters","merchant":"Merchant profit","workspace":"Workspace","menu":"Menu","privacy":"Privacy","updates":"Updates","methods":"Method","note":"Calculations dey happen locally. Results na estimates, no be professional advice.","new":"New","skip":"Go to calculators","domains":{"Finance":"Finance","Business":"Business","Health":"Health","Converters":"Converters","Home and Everyday":"Home and everyday","Math and Time":"Math and time","AI and Work-life":"AI and work","Science":"Science","Digital and Technology":"Digital and tech"},"countOne":"{start}–{end} of {count} tool"},"sw":{"heading":"Vikokotoo","intro":"Zana 500. Tafuta kwa jina au kazi.","search":"Tafuta kikokotoo","searchLabel":"Tafuta vikokotoo","all":"Vikokotoo vyote","categories":"Kategoria","results":"Vikokotoo","count":"{start}–{end} kati ya {count}","clear":"Futa","sort":"Panga","recommended":"Zilizopendekezwa","alphabetical":"Jina A–Z","previous":"Iliyotangulia","next":"Inayofuata","page":"Ukurasa {page} kati ya {pages}","none":"Hakuna matokeo","try":"Jaribu neno fupi au kategoria nyingine.","reset":"Weka upya vichujio","merchant":"Faida ya biashara","workspace":"Eneo la kazi","menu":"Menyu","privacy":"Faragha","updates":"Masasisho","methods":"Mbinu","note":"Hesabu hufanyika kwenye kifaa. Matokeo ni makadirio, si ushauri wa kitaalamu.","new":"Mpya","skip":"Nenda kwa vikokotoo","domains":{"Finance":"Fedha","Business":"Biashara","Health":"Afya","Converters":"Ubadilishaji","Home and Everyday":"Nyumbani na kila siku","Math and Time":"Hisabati na tarehe","AI and Work-life":"AI na kazi","Science":"Sayansi","Digital and Technology":"Teknolojia ya kidijitali"},"countOne":"{start}–{end} kati ya {count}"},"ha":{"heading":"Kalkuleta","intro":"Kayan aiki 500. Nemo ta suna ko aiki.","search":"Nemo kalkuleta","searchLabel":"Nemo kalkuleta","all":"Duk kalkuletoci","categories":"Rukuni","results":"Kalkuleta","count":"{start}–{end} daga {count}","clear":"Goge","sort":"Jeri","recommended":"Shawarwari","alphabetical":"Suna A–Z","previous":"Na baya","next":"Na gaba","page":"Shafi {page} na {pages}","none":"Babu sakamako","try":"Gwada gajeriyar kalma ko wani rukuni.","reset":"Sake saita tacewa","merchant":"Ribar kasuwanci","workspace":"Wurin aiki","menu":"Menu","privacy":"Sirri","updates":"Sabuntawa","methods":"Hanya","note":"Ana lissafi a na’urarka. Sakamako kimantawa ne, ba shawarar ƙwararre ba.","new":"Sabo","skip":"Je kalkuleta","domains":{"Finance":"Kuɗi","Business":"Kasuwanci","Health":"Lafiya","Converters":"Canji","Home and Everyday":"Gida da rayuwa","Math and Time":"Lissafi da lokaci","AI and Work-life":"AI da aiki","Science":"Kimiyya","Digital and Technology":"Fasahar dijital"},"countOne":"{start}–{end} daga {count}"},"te":{"heading":"క్యాలిక్యులేటర్లు","intro":"500 టూల్స్. పేరు లేదా పని ఆధారంగా వెతకండి.","search":"కాలిక్యులేటర్ వెతకండి","searchLabel":"క్యాలిక్యులేటర్లు వెతకండి","all":"అన్ని క్యాలిక్యులేటర్లు","categories":"వర్గాలు","results":"క్యాలిక్యులేటర్లు","count":"{count}లో {start}–{end}","clear":"తొలగించు","sort":"క్రమం","recommended":"సూచించినవి","alphabetical":"పేరు క్రమం","previous":"మునుపటి","next":"తదుపరి","page":"పేజీ {page} / {pages}","none":"సరిపోలే ఫలితాలు లేవు","try":"చిన్న పదం లేదా మరో వర్గం ప్రయత్నించండి.","reset":"ఫిల్టర్లు రీసెట్","merchant":"వ్యాపారి లాభం","workspace":"వర్క్‌స్పేస్","menu":"మెను","privacy":"గోప్యత","updates":"నవీకరణలు","methods":"పద్ధతి","note":"లెక్కలు మీ బ్రౌజర్‌లోనే జరుగుతాయి. ఫలితాలు అంచనాలు, వృత్తిపరమైన సలహా కాదు.","new":"కొత్త","skip":"క్యాలిక్యులేటర్లకు వెళ్ళండి","domains":{"Finance":"ఆర్థికం","Business":"వ్యాపారం","Health":"ఆరోగ్యం","Converters":"మార్పిడి","Home and Everyday":"ఇల్లు మరియు దైనందిన","Math and Time":"గణితం మరియు తేదీలు","AI and Work-life":"AI మరియు పని","Science":"విజ్ఞానం","Digital and Technology":"డిజిటల్ సాంకేతికత"},"countOne":"{count}లో {start}–{end}"},"tr":{"heading":"Hesaplayıcılar","intro":"500 araç. Ada veya göreve göre arayın.","search":"Hesap makinesi ara","searchLabel":"Hesaplayıcı ara","all":"Tüm hesaplayıcılar","categories":"Kategoriler","results":"Hesaplayıcılar","count":"{count} araçtan {start}–{end}","clear":"Temizle","sort":"Sırala","recommended":"Önerilen","alphabetical":"Ad A–Z","previous":"Önceki","next":"Sonraki","page":"Sayfa {page} / {pages}","none":"Eşleşen hesaplayıcı yok","try":"Daha kısa bir kelime veya başka kategori deneyin.","reset":"Filtreleri sıfırla","merchant":"Satıcı kârı","workspace":"Çalışma alanı","menu":"Menü","privacy":"Gizlilik","updates":"Güncellemeler","methods":"Metodoloji","note":"Hesaplamalar cihazınızda yapılır. Sonuçlar tahmindir, profesyonel tavsiye değildir.","new":"Yeni","skip":"Hesaplayıcılara geç","domains":{"Finance":"Finans","Business":"İş","Health":"Sağlık","Converters":"Dönüştürücüler","Home and Everyday":"Ev ve günlük yaşam","Math and Time":"Matematik ve tarihler","AI and Work-life":"Yapay zekâ ve iş","Science":"Bilim","Digital and Technology":"Dijital teknoloji"},"countOne":"{count} araçtan {start}–{end}"}};
 
 ;
 /* Shared AI interface copy; array keys stay equal in all 20 supported locales. */
@@ -3007,7 +3007,7 @@ window.CMUiCopy = {
     sendResult: 'Send result',
     help: 'How it works',
     close: 'Close',
-    pinnedTitle: 'Most-used calculators',
+    pinnedTitle: 'Selected calculators',
     pinnedHint: 'Eight everyday essentials, always within reach.',
     basic: 'Pocket calculator',
     scientific: 'Scientific calculator',
@@ -3022,6 +3022,10 @@ window.CMUiCopy = {
     clearHistory: 'Clear history',
     copyResult: 'Copy result',
     copied: 'Copied',
+    shareCopied:
+      'Copied. This link includes the values you entered. Anyone with the link can read them.',
+    shareAmounts:
+      'The share link includes the amounts on this page. Anyone with the link can read them. Amounts stay in the currency shown and are not converted.',
     copyFail: 'Select the result to copy it.',
     degree: 'Degrees',
     radian: 'Radians',
@@ -3075,7 +3079,7 @@ window.CMUiCopy = {
     sendResult: '传递结果',
     help: '使用说明',
     close: '关闭',
-    pinnedTitle: '最常用计算器',
+    pinnedTitle: '精选计算器',
     pinnedHint: '精选八个日常工具，固定在这里，随时打开。',
     basic: '普通计算器',
     scientific: '科学计算器',
@@ -3090,6 +3094,8 @@ window.CMUiCopy = {
     clearHistory: '清空历史',
     copyResult: '复制结果',
     copied: '已复制',
+    shareCopied: '已复制。此链接包含你输入的数值，获得链接的人可以读取。',
+    shareAmounts: '分享链接包含本页金额。获得链接的人可以读取。金额保持所标币种，不会按汇率换算。',
     copyFail: '请选择结果并手动复制。',
     degree: '角度',
     radian: '弧度',
@@ -3143,7 +3149,7 @@ window.CMUiCopy = {
     sendResult: 'परिणाम भेजें',
     help: 'कैसे उपयोग करें',
     close: 'बंद करें',
-    pinnedTitle: 'सबसे काम आने वाले कैलकुलेटर',
+    pinnedTitle: 'चुनिंदा कैलकुलेटर',
     pinnedHint: 'रोज़मर्रा के आठ ज़रूरी टूल, हमेशा यहाँ।',
     basic: 'सामान्य कैलकुलेटर',
     scientific: 'वैज्ञानिक कैलकुलेटर',
@@ -3158,6 +3164,9 @@ window.CMUiCopy = {
     clearHistory: 'इतिहास मिटाएँ',
     copyResult: 'परिणाम कॉपी करें',
     copied: 'कॉपी हो गया',
+    shareCopied: 'कॉपी हो गया। इस लिंक में आपके दर्ज मान हैं। लिंक वाला कोई भी उन्हें पढ़ सकता है।',
+    shareAmounts:
+      'साझा लिंक में इस पृष्ठ की राशियाँ होती हैं। लिंक वाला कोई भी उन्हें पढ़ सकता है। राशियाँ दिखाई मुद्रा में रहती हैं और बदली नहीं जातीं।',
     copyFail: 'परिणाम चुनकर कॉपी करें।',
     degree: 'डिग्री',
     radian: 'रेडियन',
@@ -3212,7 +3221,7 @@ window.CMUiCopy = {
     sendResult: 'Enviar resultado',
     help: 'Cómo funciona',
     close: 'Cerrar',
-    pinnedTitle: 'Calculadoras más utilizadas',
+    pinnedTitle: 'Calculadoras seleccionadas',
     pinnedHint: 'Ocho herramientas de uso diario, siempre a mano.',
     basic: 'Calculadora básica',
     scientific: 'Calculadora científica',
@@ -3227,6 +3236,10 @@ window.CMUiCopy = {
     clearHistory: 'Borrar historial',
     copyResult: 'Copiar resultado',
     copied: 'Copiado',
+    shareCopied:
+      'Copiado. Este enlace incluye los valores introducidos. Quien tenga el enlace puede leerlos.',
+    shareAmounts:
+      'El enlace incluye los importes de esta página. Quien lo tenga puede leerlos. Los importes siguen en la moneda indicada y no se convierten.',
     copyFail: 'Selecciona el resultado para copiarlo.',
     degree: 'Grados',
     radian: 'Radianes',
@@ -3281,7 +3294,7 @@ window.CMUiCopy = {
     sendResult: 'إرسال النتيجة',
     help: 'طريقة الاستخدام',
     close: 'إغلاق',
-    pinnedTitle: 'الحاسبات الأكثر استخدامًا',
+    pinnedTitle: 'حاسبات مختارة',
     pinnedHint: 'ثماني أدوات يومية أساسية في متناولك دائمًا.',
     basic: 'حاسبة عادية',
     scientific: 'حاسبة علمية',
@@ -3296,6 +3309,9 @@ window.CMUiCopy = {
     clearHistory: 'مسح السجل',
     copyResult: 'نسخ النتيجة',
     copied: 'تم النسخ',
+    shareCopied: 'تم النسخ. يتضمن هذا الرابط القيم التي أدخلتها. يمكن لأي شخص لديه الرابط قراءتها.',
+    shareAmounts:
+      'يتضمن رابط المشاركة مبالغ هذه الصفحة. يمكن لمن لديه الرابط قراءتها. تبقى المبالغ بالعملة المبينة دون تحويل.',
     copyFail: 'حدد النتيجة لنسخها.',
     degree: 'درجات',
     radian: 'راديان',
@@ -3349,7 +3365,7 @@ window.CMUiCopy = {
     sendResult: 'Transférer le résultat',
     help: 'Mode d’emploi',
     close: 'Fermer',
-    pinnedTitle: 'Calculatrices les plus utilisées',
+    pinnedTitle: 'Calculatrices sélectionnées',
     pinnedHint: 'Huit outils du quotidien, toujours à portée de main.',
     basic: 'Calculatrice simple',
     scientific: 'Calculatrice scientifique',
@@ -3364,6 +3380,10 @@ window.CMUiCopy = {
     clearHistory: 'Effacer l’historique',
     copyResult: 'Copier le résultat',
     copied: 'Copié',
+    shareCopied:
+      'Copié. Ce lien contient les valeurs saisies. Toute personne disposant du lien peut les lire.',
+    shareAmounts:
+      'Le lien de partage contient les montants de cette page. Toute personne qui le possède peut les lire. Les montants restent dans la devise indiquée et ne sont pas convertis.',
     copyFail: 'Sélectionnez le résultat pour le copier.',
     degree: 'Degrés',
     radian: 'Radians',
@@ -3418,7 +3438,7 @@ window.CMUiCopy = {
     sendResult: 'ফল পাঠান',
     help: 'ব্যবহারবিধি',
     close: 'বন্ধ করুন',
-    pinnedTitle: 'সবচেয়ে ব্যবহৃত ক্যালকুলেটর',
+    pinnedTitle: 'নির্বাচিত ক্যালকুলেটর',
     pinnedHint: 'দৈনন্দিন আটটি দরকারি টুল, সবসময় হাতের কাছে।',
     basic: 'সাধারণ ক্যালকুলেটর',
     scientific: 'বৈজ্ঞানিক ক্যালকুলেটর',
@@ -3433,6 +3453,9 @@ window.CMUiCopy = {
     clearHistory: 'ইতিহাস মুছুন',
     copyResult: 'ফল কপি করুন',
     copied: 'কপি হয়েছে',
+    shareCopied: 'কপি হয়েছে। এই লিঙ্কে আপনার দেওয়া মান আছে। লিঙ্ক যার কাছে আছে সে পড়তে পারবে।',
+    shareAmounts:
+      'শেয়ার লিঙ্কে এই পাতার অর্থ আছে। লিঙ্ক যার কাছে আছে সে পড়তে পারবে। অর্থ দেখানো মুদ্রাতেই থাকে, বদলানো হয় না।',
     copyFail: 'কপি করতে ফল নির্বাচন করুন।',
     degree: 'ডিগ্রি',
     radian: 'রেডিয়ান',
@@ -3487,7 +3510,7 @@ window.CMUiCopy = {
     sendResult: 'Enviar resultado',
     help: 'Como usar',
     close: 'Fechar',
-    pinnedTitle: 'Calculadoras mais usadas',
+    pinnedTitle: 'Calculadoras selecionadas',
     pinnedHint: 'Oito ferramentas do dia a dia, sempre à mão.',
     basic: 'Calculadora básica',
     scientific: 'Calculadora científica',
@@ -3502,6 +3525,9 @@ window.CMUiCopy = {
     clearHistory: 'Limpar histórico',
     copyResult: 'Copiar resultado',
     copied: 'Copiado',
+    shareCopied: 'Copiado. Este link inclui os valores informados. Quem tiver o link pode lê-los.',
+    shareAmounts:
+      'O link de partilha inclui os valores desta página. Quem o tiver pode lê-los. Os valores permanecem na moeda indicada e não são convertidos.',
     copyFail: 'Selecione o resultado para copiar.',
     degree: 'Graus',
     radian: 'Radianos',
@@ -3556,7 +3582,7 @@ window.CMUiCopy = {
     sendResult: 'Kirim hasil',
     help: 'Cara menggunakan',
     close: 'Tutup',
-    pinnedTitle: 'Kalkulator yang paling sering digunakan',
+    pinnedTitle: 'Kalkulator pilihan',
     pinnedHint: 'Delapan alat sehari-hari yang selalu mudah dijangkau.',
     basic: 'Kalkulator biasa',
     scientific: 'Kalkulator ilmiah',
@@ -3571,6 +3597,10 @@ window.CMUiCopy = {
     clearHistory: 'Hapus riwayat',
     copyResult: 'Salin hasil',
     copied: 'Tersalin',
+    shareCopied:
+      'Tersalin. Tautan ini memuat nilai yang Anda masukkan. Siapa pun yang memiliki tautan dapat membacanya.',
+    shareAmounts:
+      'Tautan berbagi memuat jumlah di halaman ini. Siapa pun yang memiliki tautan dapat membacanya. Jumlah tetap dalam mata uang yang tertera dan tidak dikonversi.',
     copyFail: 'Pilih hasil untuk menyalinnya.',
     degree: 'Derajat',
     radian: 'Radian',
@@ -3624,7 +3654,7 @@ window.CMUiCopy = {
     sendResult: 'نتیجہ بھیجیں',
     help: 'طریقۂ استعمال',
     close: 'بند کریں',
-    pinnedTitle: 'سب سے زیادہ استعمال ہونے والے کیلکولیٹر',
+    pinnedTitle: 'منتخب کیلکولیٹر',
     pinnedHint: 'روزمرہ کے آٹھ ضروری ٹول، ہمیشہ دستیاب۔',
     basic: 'عام کیلکولیٹر',
     scientific: 'سائنسی کیلکولیٹر',
@@ -3639,6 +3669,10 @@ window.CMUiCopy = {
     clearHistory: 'تاریخچہ صاف کریں',
     copyResult: 'نتیجہ نقل کریں',
     copied: 'نقل ہو گیا',
+    shareCopied:
+      'نقل ہو گیا۔ اس ربط میں درج کردہ قدریں شامل ہیں۔ جس کے پاس ربط ہو وہ انہیں پڑھ سکتا ہے۔',
+    shareAmounts:
+      'شیئر لنک میں اس صفحے کی رقمیں شامل ہیں۔ جس کے پاس لنک ہو وہ انہیں پڑھ سکتا ہے۔ رقمیں دکھائی گئی کرنسی میں رہتی ہیں، تبدیل نہیں ہوتیں۔',
     copyFail: 'نقل کرنے کے لیے نتیجہ منتخب کریں۔',
     degree: 'ڈگری',
     radian: 'ریڈیئن',
@@ -3692,7 +3726,7 @@ window.CMUiCopy = {
     sendResult: 'Передать результат',
     help: 'Как пользоваться',
     close: 'Закрыть',
-    pinnedTitle: 'Самые нужные калькуляторы',
+    pinnedTitle: 'Избранные калькуляторы',
     pinnedHint: 'Восемь повседневных инструментов всегда под рукой.',
     basic: 'Обычный калькулятор',
     scientific: 'Научный калькулятор',
@@ -3707,6 +3741,10 @@ window.CMUiCopy = {
     clearHistory: 'Очистить историю',
     copyResult: 'Копировать результат',
     copied: 'Скопировано',
+    shareCopied:
+      'Скопировано. В ссылке есть введённые значения. Любой, у кого есть ссылка, может их прочитать.',
+    shareAmounts:
+      'Ссылка содержит суммы на этой странице. Любой, у кого она есть, может их прочитать. Суммы остаются в указанной валюте и не конвертируются.',
     copyFail: 'Выделите результат для копирования.',
     degree: 'Градусы',
     radian: 'Радианы',
@@ -3761,7 +3799,7 @@ window.CMUiCopy = {
     sendResult: 'Ergebnis übertragen',
     help: 'Anleitung',
     close: 'Schließen',
-    pinnedTitle: 'Häufig verwendete Rechner',
+    pinnedTitle: 'Ausgewählte Rechner',
     pinnedHint: 'Acht Alltagswerkzeuge, immer griffbereit.',
     basic: 'Einfacher Rechner',
     scientific: 'Wissenschaftlicher Rechner',
@@ -3776,6 +3814,10 @@ window.CMUiCopy = {
     clearHistory: 'Verlauf löschen',
     copyResult: 'Ergebnis kopieren',
     copied: 'Kopiert',
+    shareCopied:
+      'Kopiert. Dieser Link enthält die eingegebenen Werte. Wer den Link hat, kann sie lesen.',
+    shareAmounts:
+      'Der Freigabelink enthält die Beträge auf dieser Seite. Wer den Link hat, kann sie lesen. Die Beträge bleiben in der angezeigten Währung und werden nicht umgerechnet.',
     copyFail: 'Ergebnis zum Kopieren markieren.',
     degree: 'Grad',
     radian: 'Bogenmaß',
@@ -3830,7 +3872,7 @@ window.CMUiCopy = {
     sendResult: '結果を渡す',
     help: '使い方',
     close: '閉じる',
-    pinnedTitle: 'よく使う計算機',
+    pinnedTitle: '編集部が選んだ計算機',
     pinnedHint: '毎日に役立つ8つのツールを、いつでもすぐに。',
     basic: '普通電卓',
     scientific: '関数電卓',
@@ -3845,6 +3887,10 @@ window.CMUiCopy = {
     clearHistory: '履歴を消去',
     copyResult: '結果をコピー',
     copied: 'コピーしました',
+    shareCopied:
+      'コピーしました。このリンクには入力した数値が含まれ、リンクを知る人はそれを読めます。',
+    shareAmounts:
+      '共有リンクにはこのページの金額が含まれます。リンクを知る人はそれを読めます。金額は表示中の通貨のままで、換算しません。',
     copyFail: '結果を選択してコピーしてください。',
     degree: '度数法',
     radian: 'ラジアン',
@@ -3898,7 +3944,7 @@ window.CMUiCopy = {
     sendResult: 'Send result',
     help: 'How e dey work',
     close: 'Close',
-    pinnedTitle: 'Calculators wey people dey use well',
+    pinnedTitle: 'Calculators wey we choose',
     pinnedHint: 'Eight everyday tools, always dey here for you.',
     basic: 'Normal calculator',
     scientific: 'Science calculator',
@@ -3913,6 +3959,10 @@ window.CMUiCopy = {
     clearHistory: 'Clear history',
     copyResult: 'Copy result',
     copied: 'E don copy',
+    shareCopied:
+      'E don copy. Dis link get the numbers wey you enter. Anybody wey get the link fit read dem.',
+    shareAmounts:
+      'Share link get the money wey dey this page. Anybody wey get the link fit read am. The money stay for the currency wey you see. We no convert am.',
     copyFail: 'Select the result make you copy am.',
     degree: 'Degrees',
     radian: 'Radians',
@@ -3966,7 +4016,7 @@ window.CMUiCopy = {
     sendResult: 'निकाल पाठवा',
     help: 'वापरण्याची पद्धत',
     close: 'बंद करा',
-    pinnedTitle: 'नेहमी वापरले जाणारे कॅल्क्युलेटर',
+    pinnedTitle: 'निवडलेले कॅल्क्युलेटर',
     pinnedHint: 'रोजची आठ आवश्यक साधने, नेहमी जवळ.',
     basic: 'सामान्य कॅल्क्युलेटर',
     scientific: 'वैज्ञानिक कॅल्क्युलेटर',
@@ -3981,6 +4031,10 @@ window.CMUiCopy = {
     clearHistory: 'इतिहास साफ करा',
     copyResult: 'निकाल कॉपी करा',
     copied: 'कॉपी केले',
+    shareCopied:
+      'कॉपी केले. या दुव्यात तुम्ही टाकलेली मूल्ये आहेत. दुवा असलेला कोणीही ती वाचू शकतो.',
+    shareAmounts:
+      'शेअर दुव्यात या पानावरील रकमा असतात. दुवा असलेला कोणीही त्या वाचू शकतो. रकमा दाखवलेल्या चलनात राहतात, रूपांतर होत नाही.',
     copyFail: 'कॉपी करण्यासाठी निकाल निवडा.',
     degree: 'अंश',
     radian: 'रेडियन',
@@ -4035,7 +4089,7 @@ window.CMUiCopy = {
     sendResult: 'Chuyển kết quả',
     help: 'Cách sử dụng',
     close: 'Đóng',
-    pinnedTitle: 'Máy tính thường dùng nhất',
+    pinnedTitle: 'Máy tính được chọn',
     pinnedHint: 'Tám công cụ hằng ngày, luôn trong tầm tay.',
     basic: 'Máy tính cơ bản',
     scientific: 'Máy tính khoa học',
@@ -4050,6 +4104,10 @@ window.CMUiCopy = {
     clearHistory: 'Xóa lịch sử',
     copyResult: 'Sao chép kết quả',
     copied: 'Đã sao chép',
+    shareCopied:
+      'Đã sao chép. Liên kết này gồm các giá trị bạn đã nhập. Ai có liên kết đều đọc được.',
+    shareAmounts:
+      'Liên kết chia sẻ gồm số tiền trên trang này. Ai có liên kết đều đọc được. Số tiền giữ nguyên loại tiền đang hiển thị và không được quy đổi.',
     copyFail: 'Chọn kết quả để sao chép.',
     degree: 'Độ',
     radian: 'Radian',
@@ -4104,7 +4162,7 @@ window.CMUiCopy = {
     sendResult: 'ఫలితాన్ని పంపండి',
     help: 'ఉపయోగ విధానం',
     close: 'మూసివేయండి',
-    pinnedTitle: 'ఎక్కువగా ఉపయోగించే కాలిక్యులేటర్లు',
+    pinnedTitle: 'ఎంపిక చేసిన కాలిక్యులేటర్లు',
     pinnedHint: 'రోజువారీ ఎనిమిది అవసరమైన సాధనాలు, ఎల్లప్పుడూ అందుబాటులో.',
     basic: 'సాధారణ కాలిక్యులేటర్',
     scientific: 'శాస్త్రీయ కాలిక్యులేటర్',
@@ -4119,6 +4177,10 @@ window.CMUiCopy = {
     clearHistory: 'చరిత్రను తొలగించండి',
     copyResult: 'ఫలితాన్ని కాపీ చేయండి',
     copied: 'కాపీ అయింది',
+    shareCopied:
+      'కాపీ అయింది. ఈ లింక్‌లో మీరు నమోదు చేసిన విలువలు ఉన్నాయి. లింక్ ఉన్నవారు వాటిని చదవగలరు.',
+    shareAmounts:
+      'షేర్ లింక్‌లో ఈ పేజీ మొత్తాలు ఉంటాయి. లింక్ ఉన్నవారు వాటిని చదవగలరు. మొత్తాలు చూపిన కరెన్సీలోనే ఉంటాయి, మార్చబడవు.',
     copyFail: 'కాపీ చేయడానికి ఫలితాన్ని ఎంచుకోండి.',
     degree: 'డిగ్రీలు',
     radian: 'రేడియన్లు',
@@ -4172,7 +4234,7 @@ window.CMUiCopy = {
     sendResult: 'Tuma matokeo',
     help: 'Jinsi ya kutumia',
     close: 'Funga',
-    pinnedTitle: 'Vikokotoo vinavyotumika sana',
+    pinnedTitle: 'Vikokotoo vilivyochaguliwa',
     pinnedHint: 'Zana nane za kila siku, daima karibu nawe.',
     basic: 'Kikokotoo cha kawaida',
     scientific: 'Kikokotoo cha kisayansi',
@@ -4187,6 +4249,10 @@ window.CMUiCopy = {
     clearHistory: 'Futa historia',
     copyResult: 'Nakili matokeo',
     copied: 'Imenakiliwa',
+    shareCopied:
+      'Imenakiliwa. Kiungo hiki kina thamani ulizoingiza. Mtu yeyote mwenye kiungo anaweza kuzisoma.',
+    shareAmounts:
+      'Kiungo cha kushiriki kina kiasi cha ukurasa huu. Mwenye kiungo anaweza kukisoma. Kiasi kinabaki katika sarafu iliyoonyeshwa na hakibadilishwi.',
     copyFail: 'Chagua matokeo ili kuyanakili.',
     degree: 'Digrii',
     radian: 'Radiani',
@@ -4241,7 +4307,7 @@ window.CMUiCopy = {
     sendResult: 'Tura sakamako',
     help: 'Yadda ake amfani',
     close: 'Rufe',
-    pinnedTitle: 'Kalkuletoci da aka fi amfani da su',
+    pinnedTitle: 'Kalkuletocin da aka zaɓa',
     pinnedHint: 'Muhimman kayan aiki takwas na yau da kullum, a kusa da kai.',
     basic: 'Kalkuleta ta yau da kullum',
     scientific: 'Kalkuleta ta kimiyya',
@@ -4256,6 +4322,10 @@ window.CMUiCopy = {
     clearHistory: 'Goge tarihi',
     copyResult: 'Kwafi sakamako',
     copied: 'An kwafa',
+    shareCopied:
+      'An kwafa. Wannan mahaɗin ya ƙunshi ƙimomin da ka shigar. Wanda ke da mahaɗin zai iya karanta su.',
+    shareAmounts:
+      'Mahaɗin rabawa ya ƙunshi kuɗaɗen wannan shafin. Wanda ke da shi zai iya karantawa. Kuɗaɗen suna cikin kuɗin da aka nuna, ba a canza su ba.',
     copyFail: 'Zaɓi sakamakon domin kwafinsa.',
     degree: 'Digiri',
     radian: 'Radian',
@@ -4310,7 +4380,7 @@ window.CMUiCopy = {
     sendResult: 'Sonucu aktar',
     help: 'Nasıl kullanılır',
     close: 'Kapat',
-    pinnedTitle: 'En sık kullanılan hesaplayıcılar',
+    pinnedTitle: 'Seçilen hesaplayıcılar',
     pinnedHint: 'Her zaman elinizin altında sekiz günlük araç.',
     basic: 'Normal hesap makinesi',
     scientific: 'Bilimsel hesap makinesi',
@@ -4325,6 +4395,10 @@ window.CMUiCopy = {
     clearHistory: 'Geçmişi temizle',
     copyResult: 'Sonucu kopyala',
     copied: 'Kopyalandı',
+    shareCopied:
+      'Kopyalandı. Bu bağlantı girdiğiniz değerleri içerir. Bağlantıya sahip olan herkes onları okuyabilir.',
+    shareAmounts:
+      'Paylaşım bağlantısı bu sayfadaki tutarları içerir. Bağlantıya sahip olan herkes onları okuyabilir. Tutarlar gösterilen para biriminde kalır, çevrilmez.',
     copyFail: 'Kopyalamak için sonucu seçin.',
     degree: 'Derece',
     radian: 'Radyan',
@@ -5230,7 +5304,7 @@ window.CMPreferenceStore = (() => {
 })();
 
 ;
-window.CMTranslationAssets={"zh-CN":"/assets/dist/zh-CN.d6623cec760d.js","hi":"/assets/dist/hi.c65cb5468964.js","es":"/assets/dist/es.6a3439fc0ba2.js","ar":"/assets/dist/ar.8da3e446ded2.js","fr":"/assets/dist/fr.e505843cc2d8.js","bn":"/assets/dist/bn.696b612c5a49.js","pt":"/assets/dist/pt.2bec079a2681.js","id":"/assets/dist/id.b93133abb702.js","ur":"/assets/dist/ur.aeb95f2ea09d.js","ru":"/assets/dist/ru.8e0c61b4967a.js","de":"/assets/dist/de.2e824260293a.js","ja":"/assets/dist/ja.c492ed25e036.js","pcm":"/assets/dist/pcm.eb661b8753a6.js","mr":"/assets/dist/mr.d85421851831.js","vi":"/assets/dist/vi.750ac2a0f263.js","te":"/assets/dist/te.073ccdcfd733.js","sw":"/assets/dist/sw.e45c21ab60c1.js","ha":"/assets/dist/ha.cc9277490719.js","tr":"/assets/dist/tr.141477f87880.js"};
+window.CMTranslationAssets={"zh-CN":"/assets/dist/zh-CN.bfbb9cca4db5.js","hi":"/assets/dist/hi.38d66e6c8c63.js","es":"/assets/dist/es.6d49f8d52be8.js","ar":"/assets/dist/ar.4d675cc472f3.js","fr":"/assets/dist/fr.d1b1f202aa2d.js","bn":"/assets/dist/bn.b05a5b4675f0.js","pt":"/assets/dist/pt.7d1f4e99c336.js","id":"/assets/dist/id.5e3296c0533f.js","ur":"/assets/dist/ur.b88f08c9917b.js","ru":"/assets/dist/ru.dc9a8ea18cad.js","de":"/assets/dist/de.beb367a6f861.js","ja":"/assets/dist/ja.a3ab4c609b1e.js","pcm":"/assets/dist/pcm.04f6c3bec20c.js","mr":"/assets/dist/mr.ac56319ee53e.js","vi":"/assets/dist/vi.c08825fb91c4.js","te":"/assets/dist/te.aa75f843940e.js","sw":"/assets/dist/sw.06fd56294224.js","ha":"/assets/dist/ha.955fedcf3f66.js","tr":"/assets/dist/tr.e91f9ce55ea9.js"};
 
 ;
 window.CMI18n = (() => {
@@ -5294,6 +5368,55 @@ window.CMI18n = (() => {
       .filter(([, value]) => typeof value === 'string')
       .map(([key, value]) => [value, key]),
   );
+  const moneyCodes = new Set(['USD', 'EUR', 'JPY', 'TWD', 'GBP', 'CNY', 'INR', 'CAD', 'AUD']);
+  const moneyNames = new Map();
+  function formatLocale(locale = lang) {
+    return locale === 'pcm' ? 'en-NG' : locale;
+  }
+  function translationsReady() {
+    return lang === 'en' || Boolean(window.CMTranslations?.[lang]);
+  }
+  function currencyDisplayName(code, locale = lang) {
+    const language = formatLocale(locale);
+    const key = language + ':' + code;
+    if (moneyNames.has(key)) return moneyNames.get(key);
+    let name = code;
+    try {
+      name =
+        new Intl.DisplayNames(language, { type: 'currency', fallback: 'code' }).of(code) || code;
+    } catch {}
+    moneyNames.set(key, name);
+    return name;
+  }
+  // Dollar amounts on this site are US dollars. Formatting changes grouping only.
+  function presentMoney(text) {
+    if (!text || (text.indexOf('$') < 0 && text.indexOf('USD') < 0 && text.indexOf('＄') < 0))
+      return text;
+    const name = currencyDisplayName('USD');
+    let out = text.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
+      mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
+    );
+    out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
+    // A result that is only "$64.00" stays in currency-symbol form.
+    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
+      out = out.replace(
+        /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
+        (full, intPart, frac) => {
+          const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
+          if (!Number.isFinite(value)) return full;
+          const digits = frac ? frac.length : 0;
+          return (
+            new Intl.NumberFormat(formatLocale(), {
+              minimumFractionDigits: digits,
+              maximumFractionDigits: digits,
+            }).format(value) +
+            '\u00a0' +
+            name
+          );
+        },
+      );
+    return out;
+  }
   function ensureTranslations(locale = lang) {
     if (locale === 'en' || window.CMTranslations?.[locale]) return Promise.resolve();
     if (loads.has(locale)) return loads.get(locale);
@@ -5384,7 +5507,7 @@ window.CMI18n = (() => {
     }
     if (!value && window.CMFieldCopy) value = window.CMFieldCopy[lang]?.[text];
     if (!value && lang !== 'en' && /[A-Za-z]{3}/.test(text)) missing.add(text);
-    return pad + (value || text) + tail;
+    return presentMoney(pad + (value || text) + tail);
   }
   function pick(pair) {
     const [en, zh] = String(pair).split('|');
@@ -5404,12 +5527,37 @@ window.CMI18n = (() => {
     }).format(Object.is(value, -0) ? 0 : value);
   }
   function currency(value, code = 'USD', options = {}) {
+    const locale = formatLocale();
     try {
-      return new Intl.NumberFormat(lang === 'pcm' ? 'en-NG' : lang, {
-        style: 'currency',
-        currency: code,
-        ...options,
-      }).format(value);
+      if (options.currencyDisplay) {
+        return new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: code,
+          ...options,
+        }).format(value);
+      }
+      const digits = {};
+      for (const key of [
+        'minimumFractionDigits',
+        'maximumFractionDigits',
+        'minimumSignificantDigits',
+        'maximumSignificantDigits',
+        'notation',
+      ])
+        if (options[key] !== undefined) digits[key] = options[key];
+      if (
+        digits.minimumFractionDigits === undefined &&
+        digits.maximumFractionDigits === undefined &&
+        !digits.notation
+      ) {
+        digits.minimumFractionDigits = 2;
+        digits.maximumFractionDigits = 2;
+      }
+      return (
+        new Intl.NumberFormat(locale, digits).format(Object.is(value, -0) ? 0 : value) +
+        '\u00a0' +
+        currencyDisplayName(code, locale)
+      );
     } catch {
       return String(value) + ' ' + code;
     }
@@ -5435,6 +5583,14 @@ window.CMI18n = (() => {
       .join(' ');
   }
   function unit(source, value = 2) {
+    const money = String(source).match(/^([A-Z]{3})(?:\/(?:month|year|hour|call|order))?$/);
+    if (money && moneyCodes.has(money[1])) {
+      const name = currencyDisplayName(money[1]);
+      if (source === money[1]) return name;
+      const composed = CMData.unit(source, value, lang, translate, t);
+      if (composed.startsWith(money[1] + '/')) return name + composed.slice(money[1].length);
+      return name;
+    }
     return CMData.unit(source, value, lang, translate, t);
   }
 
@@ -5451,6 +5607,7 @@ window.CMI18n = (() => {
     return u.pathname + u.search + u.hash;
   }
   function updateMetadata() {
+    if (!translationsReady()) return;
     const body = document.body;
     if (!body?.hasAttribute('data-cm-page-name') || !window.CMMetadata) return;
     const preferredName = window.CMCatalog?.find((tool) => tool.name === body.dataset.cmPageName)
@@ -5531,9 +5688,10 @@ window.CMI18n = (() => {
       if (tool) element.textContent = toolName(tool);
     });
     root.querySelectorAll?.('[data-cm-i18n]').forEach((e) => (e.textContent = t(e.dataset.cmI18n)));
-    root
-      .querySelectorAll?.('[data-cm-pair]')
-      .forEach((e) => (e.textContent = pick(e.dataset.cmPair)));
+    if (translationsReady())
+      root
+        .querySelectorAll?.('[data-cm-pair]')
+        .forEach((e) => (e.textContent = pick(e.dataset.cmPair)));
     root
       .querySelectorAll?.('[data-cm-placeholder]')
       .forEach((e) => (e.placeholder = t(e.dataset.cmPlaceholder)));
@@ -5646,6 +5804,7 @@ window.CMI18n = (() => {
     );
   }
   function translateTree(root) {
+    if (!translationsReady()) return;
     const managed = [...(root.querySelectorAll?.('[data-cm-bidi-source]') || [])];
     if (root.matches?.('[data-cm-bidi-source]')) managed.unshift(root);
     for (const wrapper of managed)

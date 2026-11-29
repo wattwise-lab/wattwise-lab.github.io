@@ -2,9 +2,8 @@
   'use strict';
   const I = window.CMI18n,
     C = window.CMHomeCopy,
-    data = window.CMCatalog,
     $ = (id) => document.getElementById(id);
-  if (!I || !data || !$('cm-home-grid')) return;
+  if (!I || !C || !$('cm-home-grid')) return;
   const priority = [
     'basic-calculator',
     'scientific-calculator',
@@ -38,13 +37,48 @@
     domain = (d) => C[I.language]?.domains[d] || C.en.domains[d] || d;
   let page = 1,
     selected = 'all',
-    query = $('cm-home-search').value;
+    query = $('cm-home-search').value,
+    all = null,
+    loading = null;
   const size = () => (matchMedia('(max-width:639px)').matches ? 6 : 12);
-  const all = [...data].sort(
-    (a, b) =>
-      (priority.includes(a.slug) ? priority.indexOf(a.slug) : a.priority || 999) -
-      (priority.includes(b.slug) ? priority.indexOf(b.slug) : b.priority || 999),
-  );
+  function catalogReady(list) {
+    return Array.isArray(list) && list.length >= 500;
+  }
+  function loadCatalog() {
+    if (catalogReady(window.CMCatalog)) return Promise.resolve(window.CMCatalog);
+    if (loading) return loading;
+    const source = document.querySelector('[data-cm-catalog-source]')?.dataset.cmCatalogSource;
+    if (!source) return Promise.reject(new Error('catalog'));
+    loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = source;
+      script.onload = () => {
+        if (catalogReady(window.CMCatalog)) resolve(window.CMCatalog);
+        else {
+          loading = null;
+          reject(new Error('catalog'));
+        }
+      };
+      script.onerror = () => {
+        loading = null;
+        script.remove();
+        reject(new Error('catalog'));
+      };
+      document.head.append(script);
+    });
+    return loading;
+  }
+  function remember(list) {
+    all = [...list].sort(
+      (a, b) =>
+        (priority.includes(a.slug) ? priority.indexOf(a.slug) : a.priority || 999) -
+        (priority.includes(b.slug) ? priority.indexOf(b.slug) : b.priority || 999),
+    );
+  }
+  function ready() {
+    if (all) return Promise.resolve();
+    return loadCatalog().then(remember);
+  }
   function match(x) {
     if (selected === 'all') return true;
     if (selected === 'Dates') return /date|time|age-calculator|countdown|workday/.test(x.slug);
@@ -60,6 +94,7 @@
     return x.domain === selected;
   }
   function draw() {
+    if (!all) return;
     const words = clean(query).split(' ').filter(Boolean),
       rows = all.filter(
         (x) =>
@@ -116,26 +151,38 @@
   $('cm-home-search').addEventListener('input', () => {
     query = $('cm-home-search').value;
     page = 1;
-    draw();
+    ready()
+      .then(draw)
+      .catch(() => {});
   });
   document.querySelectorAll('[data-cm-category]').forEach((b) =>
     b.addEventListener('click', () => {
       selected = b.dataset.cmCategory;
       page = 1;
-      draw();
+      ready()
+        .then(draw)
+        .catch(() => {});
     }),
   );
   $('cm-home-prev').addEventListener('click', () => {
     page--;
-    draw();
-    $('cm-home-grid').scrollIntoView({ block: 'start' });
-    $('cm-home-heading').focus({ preventScroll: true });
+    ready()
+      .then(() => {
+        draw();
+        $('cm-home-grid').scrollIntoView({ block: 'start' });
+        $('cm-home-heading').focus({ preventScroll: true });
+      })
+      .catch(() => {});
   });
   $('cm-home-next').addEventListener('click', () => {
     page++;
-    draw();
-    $('cm-home-grid').scrollIntoView({ block: 'start' });
-    $('cm-home-heading').focus({ preventScroll: true });
+    ready()
+      .then(() => {
+        draw();
+        $('cm-home-grid').scrollIntoView({ block: 'start' });
+        $('cm-home-heading').focus({ preventScroll: true });
+      })
+      .catch(() => {});
   });
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -148,11 +195,15 @@
     if (mobile !== (size() === 6)) {
       mobile = !mobile;
       page = 1;
-      draw();
+      if (all) draw();
     }
   });
-  document.addEventListener('cm:language', draw);
-  document.addEventListener('cm:translations', draw);
+  document.addEventListener('cm:language', () => {
+    if (all) draw();
+  });
+  document.addEventListener('cm:translations', () => {
+    if (all) draw();
+  });
   const params = new URLSearchParams(location.search),
     aliases = {
       数学: 'Math and Time',
@@ -171,5 +222,8 @@
   selected = aliases[params.get('category')] || params.get('domain') || 'all';
   query = params.get('q') || query;
   $('cm-home-search').value = query;
-  draw();
+  if (query || selected !== 'all')
+    ready()
+      .then(draw)
+      .catch(() => {});
 })();

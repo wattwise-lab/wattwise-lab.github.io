@@ -518,6 +518,10 @@
   font-size: 13px;
 }
 
+/* An inline output grows past its line-height when it holds the number and unit. */
+.cm-expanded .big {
+  display: block;
+}
 /* Keep a long scalar together; the unit can move to the next line. */
 .cm-expanded .big .cm-expanded__number {
   display: inline-block;

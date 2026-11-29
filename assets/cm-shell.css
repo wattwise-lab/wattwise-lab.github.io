@@ -659,6 +659,13 @@ body.cm-unified .kp-screen {
   border-radius: 8px;
   line-height: 1.6;
 }
+.cm-date-format {
+  display: block;
+  margin-top: 4px;
+  color: var(--cm-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
 .cm-sr-only {
   position: absolute !important;
   width: 1px !important;

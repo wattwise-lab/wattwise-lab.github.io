@@ -283,6 +283,7 @@
       url.hash =
         'cm=' + encodeURIComponent(JSON.stringify({ version: 1, slug, values: currentValues }));
       await copy(url.href);
+      status.textContent = I.t('shareCopied');
     }),
     csv = button('Export CSV|导出 CSV', () => {
       if (!valid) return;
@@ -304,8 +305,10 @@
   error.setAttribute('role', 'status');
   status.setAttribute('role', 'status');
   actions.append(save, share, csv, print);
+  const shareNote = el('p', 'cm-decisions__note', I.t('shareAmounts'));
+  shareNote.dataset.cmI18n = 'shareAmounts';
   panels.append(inverse, trials);
-  section.append(heading, intro, panels, error, compare, actions, status, saved);
+  section.append(heading, intro, panels, error, compare, actions, shareNote, status, saved);
   const guide = wrap.querySelector('.cm-guide');
   if (guide) guide.after(section);
   else wrap.querySelector('.hero').after(section);

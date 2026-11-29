@@ -311,6 +311,7 @@
       if (badge) badge.textContent = I.language === 'zh-CN' ? '中文' : I.language.toUpperCase();
     });
     I.updateMetadata();
+    annotateDates();
     discoverTableScrollers();
     const current = location.pathname.replace(/\.html$/, '');
     document.querySelectorAll('.cm-site-header nav a,.cm-site-footer nav a').forEach((a) => {
@@ -361,11 +362,58 @@
         );
       }
     });
+  function annotateDates() {
+    document.querySelectorAll('input[type="date"],input[type="month"]').forEach((input) => {
+      let note = input.parentElement?.querySelector(':scope > [data-cm-date-format]');
+      if (!note) {
+        note = document.createElement('span');
+        note.className = 'cm-date-format';
+        note.dataset.cmDateFormat = '';
+        note.dataset.cmNoTranslate = '';
+        input.insertAdjacentElement('afterend', note);
+        input.addEventListener('input', annotateDates);
+      }
+      const value = input.value;
+      const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value);
+      if (!match) {
+        note.textContent = '';
+        return;
+      }
+      const date = new Date(
+        Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3] || 1)),
+      );
+      note.textContent = new Intl.DateTimeFormat(I.formatLocale, {
+        calendar: 'gregory',
+        timeZone: 'UTC',
+        year: 'numeric',
+        month: 'long',
+        ...(match[3] ? { day: 'numeric' } : {}),
+      }).format(date);
+    });
+  }
   document.addEventListener('cm:language', render);
   document.addEventListener('cm:translations', render);
   document.addEventListener('DOMContentLoaded', discoverTableScrollers, { once: true });
   document.addEventListener('cm:model-updated', discoverTableScrollers);
   if (!tableObserver) window.addEventListener('resize', updateTableScrollers);
   render();
+  if ('serviceWorker' in navigator && !embedded && location.protocol !== 'file:')
+    window.addEventListener('load', () => {
+      const tell = () => {
+        const worker = navigator.serviceWorker.controller;
+        if (!worker) return;
+        worker.postMessage({ type: 'cache-page', url: location.href });
+        worker.postMessage({
+          type: 'cache-locale',
+          locale: document.documentElement.lang || 'en',
+        });
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', tell);
+      document.addEventListener('cm:language', tell);
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .then(tell)
+        .catch(() => {});
+    });
   // Static native links are the only navigation runtime. No client router, no hydration.
 })();
