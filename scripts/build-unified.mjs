@@ -1047,6 +1047,7 @@ for (const [slug, page] of Object.entries(JSON.parse(await read('src/info-pages.
       description: page.description,
       canonical: '/' + slug,
       styles: ['assets/cm-home.css'],
+      deferCatalog: true,
     })) +
       '<body class="cm-unified">' +
       shellHeader('en') +
@@ -1072,7 +1073,7 @@ for (const page of ['directory', 'workspace']) {
     ),
   ].filter((file) => !isCommon(file));
   $('script[src]').remove();
-  $('head').append(await scriptTags(commonScripts));
+  $('head').append(await scriptTags(commonScripts, '', { deferCatalog: page === 'workspace' }));
   for (const src of oldScripts) {
     const clean = sourceFor(src.split('?')[0].replace(/^\//, ''));
     $('head').append('<script defer src="' + (await asset(clean)) + '"></script>');
@@ -1104,7 +1105,11 @@ for (const page of ['directory', 'workspace']) {
     $('head').append('<link rel="stylesheet" href="' + (await asset(clean)) + '">');
   }
   $('head').append('<link rel="stylesheet" href="' + (await asset('assets/cm-shell.css')) + '">');
-  $('body').addClass('cm-unified').prepend(shellHeader('en')).append(shellFooter('en'));
+  $('body')
+    .addClass('cm-unified')
+    .attr('data-cm-catalog-count', String(catalog.length))
+    .prepend(shellHeader('en'))
+    .append(shellFooter('en'));
   $('main').first().attr('id', 'main-content');
   if (page === 'directory') {
     $('[data-t=intro]').text(C.en.intro);

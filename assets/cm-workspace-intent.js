@@ -108,7 +108,10 @@
       }
     }
     proposal = parsed;
-    const tool = window.CMCatalog.find((x) => x.slug === parsed.slug);
+    const tool = (window.CMCatalog || []).find((x) => x.slug === parsed.slug) || {
+      name: parsed.slug,
+      names: {},
+    };
     title.textContent = tool.names?.[I.language] || I.translate(tool.name);
     note.textContent = t(
       'Review these values. Other fields keep their example defaults. Currency is not inferred or converted; check tax, insurance and local assumptions in the card.|请核对这些数值，其余字段保留示例默认值。不推断或转换货币，请在卡片内检查税费、保险与当地假设。',
@@ -138,8 +141,9 @@
             k +
               1 +
               '. ' +
-              (window.CMCatalog.find((x) => x.slug === card.slug).names?.[I.language] ||
-                window.CMCatalog.find((x) => x.slug === card.slug).name),
+              ((window.CMCatalog || []).find((x) => x.slug === card.slug)?.names?.[I.language] ||
+                (window.CMCatalog || []).find((x) => x.slug === card.slug)?.name ||
+                card.slug),
             String(card.id),
           ),
       ),

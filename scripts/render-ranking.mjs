@@ -38,6 +38,7 @@ export async function renderRanking({ head, header, footer, catalog }) {
       canonical: '/ranking',
       styles: ['assets/cm-ranking.css'],
       scripts: ['assets/cm-ranking.js'],
+      deferCatalog: true,
       schema,
     })) +
     '<body class="cm-unified">' +

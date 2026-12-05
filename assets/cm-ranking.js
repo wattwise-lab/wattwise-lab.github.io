@@ -1,8 +1,24 @@
 (() => {
   'use strict';
   const I = window.CMI18n,
-    $ = (id) => document.getElementById(id),
-    catalog = window.CMCatalog || [];
+    $ = (id) => document.getElementById(id);
+  let catalog = window.CMCatalog || [];
+  function catalogReady() {
+    return catalog.length >= 500;
+  }
+  function adoptCatalog() {
+    if (Array.isArray(window.CMCatalog) && window.CMCatalog.length >= 500)
+      catalog = window.CMCatalog;
+  }
+  function ensureCatalog() {
+    adoptCatalog();
+    if (catalogReady()) return Promise.resolve(catalog);
+    if (!window.CMCatalogLoad) return Promise.reject(new Error('catalog'));
+    return window.CMCatalogLoad().then((list) => {
+      catalog = list;
+      return list;
+    });
+  }
   let page = 1;
   const size = 25;
   const pair = (value) => I.pick(value),
@@ -77,34 +93,7 @@
       draw();
     }
   }
-  $('cm-ranking-search').addEventListener('input', () => {
-    page = 1;
-    draw();
-  });
-  for (const id of ['cm-ranking-category', 'cm-ranking-mode'])
-    $(id).addEventListener('change', () => {
-      page = 1;
-      draw();
-    });
-  $('cm-ranking-prev').addEventListener('click', () => {
-    page--;
-    draw();
-    $('cm-ranking-list').focus();
-  });
-  $('cm-ranking-next').addEventListener('click', () => {
-    page++;
-    draw();
-    $('cm-ranking-list').focus();
-  });
-  $('cm-usage-toggle').addEventListener('change', () => {
-    if (!window.CMLocalUsage.set($('cm-usage-toggle').checked))
-      $('cm-usage-status').textContent = pair(
-        'This browser could not save the preference.|此浏览器无法保存该偏好。',
-      );
-    draw();
-  });
-  function localize() {
-    I.apply();
+  function fillCategories() {
     const category = $('cm-ranking-category'),
       current = category.value;
     category.replaceChildren(
@@ -113,12 +102,53 @@
         (d) => new Option(window.CMHomeCopy?.[I.language]?.domains?.[d] || I.translate(d), d),
       ),
     );
-    category.value = current || 'all';
+    category.value = [...category.options].some((option) => option.value === current)
+      ? current
+      : 'all';
+  }
+  function show(resetPage) {
+    if (resetPage) page = 1;
+    ensureCatalog()
+      .then(() => {
+        fillCategories();
+        draw();
+      })
+      .catch(() => {});
+  }
+  $('cm-ranking-search').addEventListener('input', () => show(true));
+  for (const id of ['cm-ranking-category', 'cm-ranking-mode'])
+    $(id).addEventListener('change', () => show(true));
+  $('cm-ranking-category').addEventListener('focus', () => {
+    if (!catalogReady()) show(false);
+  });
+  $('cm-ranking-prev').addEventListener('click', () => {
+    page--;
+    show(false);
+    $('cm-ranking-list').focus();
+  });
+  $('cm-ranking-next').addEventListener('click', () => {
+    page++;
+    show(false);
+    $('cm-ranking-list').focus();
+  });
+  $('cm-usage-toggle').addEventListener('change', () => {
+    if (!window.CMLocalUsage.set($('cm-usage-toggle').checked))
+      $('cm-usage-status').textContent = pair(
+        'This browser could not save the preference.|此浏览器无法保存该偏好。',
+      );
+    show(false);
+  });
+  function localize() {
+    I.apply();
     I.translateTree(document.querySelector('main'));
+    if (!catalogReady()) return;
+    fillCategories();
     draw();
   }
   document.addEventListener('cm:language', localize);
   document.addEventListener('cm:translations', localize);
-  document.addEventListener('cm:usage', draw);
+  document.addEventListener('cm:usage', () => {
+    if (catalogReady()) draw();
+  });
   localize();
 })();

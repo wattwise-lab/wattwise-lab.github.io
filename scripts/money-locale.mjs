@@ -31,30 +31,51 @@ export function isMoneyCode(code) {
   return MONEY_CODES.has(code);
 }
 
+// Japanese money copy sometimes says ドル for US dollars. Katakana words such as
+// アイドル, バンドル, キャンドル and ヘッドルーム contain the same characters and stay.
+export function normalizeJaDollars(text) {
+  if (!text || !text.includes('ドル')) return text;
+  return text
+    .replaceAll('（ドル）', '（米ドル）')
+    .replaceAll('(ドル)', '(米ドル)')
+    .replaceAll('名目ドル', '名目米ドル')
+    .replaceAll('将来ドル', '将来米ドル')
+    .replace(/([\d}\s])ドル/g, (full, mark) => mark + '米ドル');
+}
+
+function moneyPhrase(intPart, frac, locale, name) {
+  const value = Number(String(intPart).replaceAll(',', '') + (frac ? '.' + frac : ''));
+  if (!Number.isFinite(value)) return null;
+  const digits = frac ? frac.length : 0;
+  return (
+    new Intl.NumberFormat(formatLocale(locale), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(value) +
+    '\u00a0' +
+    name
+  );
+}
+
 // Clarify a bare dollar sign or USD marker. Grouping and decimal marks follow the locale.
+// A trailing "$" after the digits is the same US-dollar amount as a leading "$".
 export function presentMoney(text, locale) {
-  if (!text || (text.indexOf('$') < 0 && text.indexOf('USD') < 0 && text.indexOf('＄') < 0))
-    return text;
+  if (!text) return text;
+  let out = locale === 'ja' ? normalizeJaDollars(text) : text;
+  if (out.indexOf('$') < 0 && out.indexOf('USD') < 0 && out.indexOf('＄') < 0) return out;
   const name = currencyDisplayName('USD', locale);
-  let out = text.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
+  out = out.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
     mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
   );
   out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
   // A result that is only "$64.00" stays in currency-symbol form.
-  if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
+  if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim())) {
+    const amount = (full, intPart, frac) => moneyPhrase(intPart, frac, locale, name) || full;
+    out = out.replace(/(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g, amount);
     out = out.replace(
-      /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
-      (full, intPart, frac) => {
-        const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
-        if (!Number.isFinite(value)) return full;
-        const language = formatLocale(locale);
-        const digits = frac ? frac.length : 0;
-        const formatted = new Intl.NumberFormat(language, {
-          minimumFractionDigits: digits,
-          maximumFractionDigits: digits,
-        }).format(value);
-        return formatted + '\u00a0' + name;
-      },
+      /(?<![\p{L}])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?[ \t\u00a0\u202f]*(?:US)?[$＄](?!\d)/gu,
+      amount,
     );
+  }
   return out;
 }

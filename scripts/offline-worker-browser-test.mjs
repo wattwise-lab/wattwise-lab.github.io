@@ -112,6 +112,13 @@ try {
   assert.match(missingText, /This page is not available offline/);
   assert.doesNotMatch(missingText, /Selected calculators/);
   assert.equal(new URL(page.url()).pathname, '/about');
+  const frenchOffline = await page.goto(base + '/fr/contact', { waitUntil: 'domcontentloaded' });
+  assert.equal(frenchOffline.status(), 503, await page.locator('body').innerText());
+  assert.equal(new URL(page.url()).pathname, '/fr/contact');
+  const frenchText = await page.locator('body').innerText();
+  assert.match(frenchText, /hors ligne/);
+  assert.doesNotMatch(frenchText, /This page is not available offline/);
+  assert.doesNotMatch(frenchText, /Selected calculators/);
 
   setOffline(false);
   await page.goto(base + '/zh-cn/loan-calculator', { waitUntil: 'load' });

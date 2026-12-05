@@ -23,7 +23,7 @@
       return b;
     },
     name = (card) => {
-      const tool = window.CMCatalog.find((t) => t.slug === card.slug);
+      const tool = (window.CMCatalog || []).find((t) => t.slug === card.slug);
       const label = tool?.names?.[I.language] || I.translate(tool?.name || card.slug);
       return I.number(A.cards().indexOf(card) + 1) + ' · ' + label;
     },

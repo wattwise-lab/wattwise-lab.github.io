@@ -32,7 +32,7 @@
       : (window.CMAINotes[I.language] || window.CMAINotes.en)[k];
   };
   const taskName = (s) => {
-    const known = window.CMCatalog.find((t) => t.slug === s.tool);
+    const known = (window.CMCatalog || []).find((t) => t.slug === s.tool);
     return known
       ? I.toolName(known)
       : copy(
