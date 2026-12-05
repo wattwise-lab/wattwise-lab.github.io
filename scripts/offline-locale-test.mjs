@@ -57,12 +57,9 @@ assert.equal(chooseOfflineLocale('/about', 'ja', 'en', offlineMessages), 'en');
 assert.equal(chooseOfflineLocale('/about', '', '', offlineMessages), 'en');
 assert.equal(Object.keys(offlineMessages).length, 20);
 await assert.rejects(read('ads.txt'));
-const publisher = spawnSync(
-  'rg',
-  ['-l', 'pub-7948395641292651', '-g', '!node_modules', '-g', '!.git'],
-  { encoding: 'utf8' },
-);
-assert.equal(publisher.status, 1, publisher.stdout);
+const publisherId = 'pub-' + '7948395641292651';
+const publisher = spawnSync('git', ['grep', '-l', publisherId, '--', '.'], { encoding: 'utf8' });
+assert.equal(publisher.status, 1, publisher.stdout || publisher.stderr);
 
 const headers = await read('_headers');
 assert.match(headers, /worker-src 'self'/);

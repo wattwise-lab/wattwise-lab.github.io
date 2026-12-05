@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id === 'ws-language' ? 'cm-site-language' : id);
-  let catalog = window.CMCatalog || [],
+  window.CMCatalog = window.CMCatalog || [];
+  let catalog = window.CMCatalog,
     bySlug = new Map(catalog.map((x) => [x.slug, x]));
   function catalogReady() {
     return catalog.length >= 500;
@@ -42,6 +43,27 @@
         descriptions: {},
       }
     );
+  }
+  function visibleTitle(card) {
+    const data = bySlug.get(card.slug);
+    if (data) return toolName(data);
+    const heading = card.frame?.contentDocument
+      ?.querySelector('h1')
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+    return heading || String(card.slug || '').replaceAll('-', ' ');
+  }
+  function applyCardTitle(card) {
+    if (!card.node) return;
+    const title = visibleTitle(card);
+    const h2 = card.node.querySelector('h2');
+    if (h2) h2.textContent = title;
+    card.node.setAttribute('aria-label', title);
+    if (card.frame) card.frame.title = title;
+    const data = bySlug.get(card.slug);
+    const category = card.node.querySelector('.ws-card-category');
+    if (data?.domain && category?.lastChild)
+      category.lastChild.textContent = domainName(data.domain);
   }
   const copy = {
     en: {
@@ -518,6 +540,7 @@
           card.pendingValues = null;
         }
         if (!current(d, version)) return;
+        applyCardTitle(card);
         fit(card);
         loading.remove();
         card.ready = true;
@@ -936,27 +959,33 @@
       announce(t('added'));
     }),
   );
+  let titledLocale = window.CMI18n.language;
   function updateLanguage() {
+    const previous = titledLocale;
     lang = window.CMI18n.language;
+    titledLocale = lang;
     updateShell();
     for (const card of cards) {
-      const data = entry(card.slug);
-      card.node.querySelector('h2').textContent = toolName(data);
-      const category = card.node.querySelector('.ws-card-category');
-      category.lastChild.textContent = domainName(data.domain);
+      applyCardTitle(card);
       const ab = card.node.querySelectorAll('.ws-card-actions button');
       ab[1].setAttribute('aria-label', t('earlier'));
       ab[2].setAttribute('aria-label', t('later'));
       ab[3].setAttribute('aria-label', t('remove'));
-      card.node.setAttribute('aria-label', toolName(data));
       card.node.querySelector('.replace').textContent = t('replace');
       card.node.querySelector('.ws-card-footer button').textContent = t('send') + ' →';
       card.node.querySelector('.ws-card-footer a').textContent = t('full');
-      card.frame.title = toolName(data);
+      card.frame.title = visibleTitle(card);
       card.frame.contentWindow.CMI18n?.setLanguage(lang);
     }
     refresh();
     if ($('picker').open) drawPicker();
+    if (previous !== lang && !catalogReady() && window.CMCatalogLoad)
+      ensureCatalog()
+        .then(() => {
+          for (const card of cards) applyCardTitle(card);
+          if ($('picker').open) drawPicker();
+        })
+        .catch(() => {});
   }
   document.addEventListener('cm:language', updateLanguage);
   document.addEventListener('cm:translations', updateLanguage);
