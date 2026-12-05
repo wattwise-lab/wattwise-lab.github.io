@@ -79,33 +79,48 @@ window.CMI18n = (() => {
     moneyNames.set(key, name);
     return name;
   }
-  // Dollar amounts on this site are US dollars. Formatting changes grouping only.
+  // Keep in step with scripts/money-locale.mjs. ドル on money labels means US dollars.
+  function normalizeJaDollars(text) {
+    if (lang !== 'ja' || !text || !text.includes('ドル')) return text;
+    return text
+      .replaceAll('（ドル）', '（米ドル）')
+      .replaceAll('(ドル)', '(米ドル)')
+      .replaceAll('名目ドル', '名目米ドル')
+      .replaceAll('将来ドル', '将来米ドル')
+      .replace(/([\d}\s])ドル/g, (full, mark) => mark + '米ドル');
+  }
+  function moneyPhrase(intPart, frac, name) {
+    const value = Number(String(intPart).replaceAll(',', '') + (frac ? '.' + frac : ''));
+    if (!Number.isFinite(value)) return null;
+    const digits = frac ? frac.length : 0;
+    return (
+      new Intl.NumberFormat(formatLocale(), {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }).format(value) +
+      '\u00a0' +
+      name
+    );
+  }
+  // Dollar amounts on this site are US dollars. A trailing "$" is the same amount.
   function presentMoney(text) {
-    if (!text || (text.indexOf('$') < 0 && text.indexOf('USD') < 0 && text.indexOf('＄') < 0))
-      return text;
+    if (!text) return text;
+    let out = normalizeJaDollars(text);
+    if (out.indexOf('$') < 0 && out.indexOf('USD') < 0 && out.indexOf('＄') < 0) return out;
     const name = currencyDisplayName('USD');
-    let out = text.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
+    out = out.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
       mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
     );
     out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
     // A result that is only "$64.00" stays in currency-symbol form.
-    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
+    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim())) {
+      const amount = (full, intPart, frac) => moneyPhrase(intPart, frac, name) || full;
+      out = out.replace(/(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g, amount);
       out = out.replace(
-        /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
-        (full, intPart, frac) => {
-          const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
-          if (!Number.isFinite(value)) return full;
-          const digits = frac ? frac.length : 0;
-          return (
-            new Intl.NumberFormat(formatLocale(), {
-              minimumFractionDigits: digits,
-              maximumFractionDigits: digits,
-            }).format(value) +
-            '\u00a0' +
-            name
-          );
-        },
+        /(?<![\p{L}])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?[ \t\u00a0\u202f]*(?:US)?[$＄](?!\d)/gu,
+        amount,
       );
+    }
     return out;
   }
   function ensureTranslations(locale = lang) {

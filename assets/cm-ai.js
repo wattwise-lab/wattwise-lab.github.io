@@ -31,13 +31,25 @@
       ? pick(s.schema.note)
       : (window.CMAINotes[I.language] || window.CMAINotes.en)[k];
   };
+  const virtualTools = new Set(['shopping-total', 'arithmetic', 'electricity-usage']);
+  const catalogTool = (slug) => (window.CMCatalog || []).find((t) => t.slug === slug);
+  function catalogReady() {
+    return Array.isArray(window.CMCatalog) && window.CMCatalog.length >= 500;
+  }
+  function ensureCatalog() {
+    if (catalogReady() || !window.CMCatalogLoad) return Promise.resolve();
+    return window.CMCatalogLoad().then(
+      () => {},
+      () => {},
+    );
+  }
   const taskName = (s) => {
-    const known = window.CMCatalog.find((t) => t.slug === s.tool);
-    return known
-      ? I.toolName(known)
-      : copy(
-          s.tool === 'shopping-total' ? 'shopping' : s.tool === 'arithmetic' ? 'math' : 'energy',
-        );
+    const known = catalogTool(s.tool);
+    if (known) return I.toolName(known);
+    if (s.tool === 'shopping-total') return copy('shopping');
+    if (s.tool === 'arithmetic') return copy('math');
+    if (s.tool === 'electricity-usage') return copy('energy');
+    return I.translate(s.schema?.name || s.tool);
   };
   const formula = (s) =>
     s.tool === 'shopping-total'
@@ -190,8 +202,13 @@
         dirty.add(current.id);
       }
     setStatus(missing ? 'missing' : 'recalc');
-    renderPlan(step.id);
-    document.getElementById('ai-' + step.id + '-item-' + focusIndex + '-name')?.focus();
+    showPlan(step.id).then(() => {
+      document.getElementById('ai-' + step.id + '-item-' + focusIndex + '-name')?.focus();
+    });
+  }
+  async function showPlan(openStep) {
+    if (plan) await ensureCatalog();
+    renderPlan(openStep);
   }
   function renderPlan(openStep) {
     if (!plan) return;
@@ -405,7 +422,7 @@
           const missing = plan.steps.some((step) => step.missing.length);
           setStatus(missing ? 'missing' : 'results');
           output.inert = false;
-          renderPlan();
+          await showPlan();
           const heading = [...output.querySelectorAll('[data-ai-step]')]
             .find((node) => node.dataset.aiStep === s.id)
             ?.querySelector('h2');
@@ -492,8 +509,8 @@
         el('h3', copy('limits')),
         el('p', contextNote(s), 'cm-ai-note'),
       );
-      const tool = (window.CMCatalog || []).find((t) => t.slug === s.tool);
-      if (tool) {
+      const tool = catalogTool(s.tool);
+      if (tool || (s.tool && !virtualTools.has(s.tool))) {
         const nav = el('nav'),
           link = el('a', copy('open'));
         link.href = I.url('/' + s.tool);
@@ -578,7 +595,7 @@
     output.setAttribute('aria-label', c.results);
     if (!controller) {
       captureDraft();
-      renderPlan();
+      showPlan();
     }
   }
   form.addEventListener('submit', async (e) => {
@@ -607,7 +624,7 @@
         throw Error('invalid_response');
       plan = response.plan;
       output.inert = false;
-      renderPlan();
+      await showPlan();
       received = true;
       setStatus(plan.questions.length ? 'missing' : 'results');
       const target = output.querySelector('h2') || output;
@@ -631,7 +648,7 @@
         send.disabled = false;
         output.inert = false;
         output.setAttribute('aria-busy', 'false');
-        if (!received && plan) renderPlan();
+        if (!received && plan) await showPlan();
       }
     }
   });

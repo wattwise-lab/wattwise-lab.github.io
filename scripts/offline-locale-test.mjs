@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { load } from 'cheerio';
-import { formatMoney, presentMoney } from './money-locale.mjs';
+import { formatMoney, normalizeJaDollars, presentMoney } from './money-locale.mjs';
+import { chooseOfflineLocale, offlineMessages } from './render-offline.mjs';
 
 const read = (path) => fs.readFile(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -15,6 +17,49 @@ assert.ok(presentMoney('Principal $300,000', 'de').includes('300.000'), 'German 
 const money = formatMoney(1896.2, 'USD', 'fr', 2);
 assert.ok(money.includes('dollar des États-Unis'), money);
 assert.equal(Number(1896.2), 1896.2);
+const frTrail = presentMoney('Capital de 300,000 $ à 6.5% : mensualité de 1,896.20 $.', 'fr');
+assert.doesNotMatch(frTrail, /\$/);
+assert.match(frTrail, /dollar des États-Unis/);
+assert.ok(
+  frTrail.includes(new Intl.NumberFormat('fr', { maximumFractionDigits: 0 }).format(300000)),
+  frTrail,
+);
+assert.ok(
+  frTrail.includes(
+    new Intl.NumberFormat('fr', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      1896.2,
+    ),
+  ),
+  frTrail,
+);
+assert.equal(presentMoney('ローン元金（ドル）', 'ja'), 'ローン元金（米ドル）');
+assert.match(presentMoney('月々の支払い額$1,896.20', 'ja'), /米ドル/);
+assert.equal(presentMoney('アイドル時間', 'ja'), 'アイドル時間');
+assert.equal(normalizeJaDollars('フートキャンドル'), 'フートキャンドル');
+assert.equal(normalizeJaDollars('ヘッドルーム'), 'ヘッドルーム');
+assert.equal(presentMoney('$64.00', 'fr'), '$64.00');
+const zhDict = JSON.parse(await read('src/translations/zh-CN.json'));
+assert.equal(zhDict.Interest, '利息');
+assert.equal(
+  Object.values(zhDict).some((value) => typeof value === 'string' && value.includes('兴趣')),
+  false,
+);
+const pcmDict = JSON.parse(await read('src/translations/pcm.json'));
+assert.notEqual(pcmDict['Loan principal ($)'], 'Loan principal ($)');
+const pcmLabel = presentMoney(pcmDict['Loan principal ($)'], 'pcm');
+assert.match(pcmLabel, /US Dollar/);
+assert.doesNotMatch(pcmLabel, /Loan principal/);
+assert.equal(JSON.parse(await read('src/translations/bn.json')).Interest, 'সুদ');
+assert.equal(chooseOfflineLocale('/fr/contact', 'en', 'en', offlineMessages), 'fr');
+assert.equal(chooseOfflineLocale('/zh-cn/loan-calculator', 'en', 'en', offlineMessages), 'zh-CN');
+assert.equal(chooseOfflineLocale('/privacy', 'de-DE,de;q=0.9,en;q=0.8', '', offlineMessages), 'de');
+assert.equal(chooseOfflineLocale('/about', 'ja', 'en', offlineMessages), 'en');
+assert.equal(chooseOfflineLocale('/about', '', '', offlineMessages), 'en');
+assert.equal(Object.keys(offlineMessages).length, 20);
+await assert.rejects(read('ads.txt'));
+const publisherId = 'pub-' + '7948395641292651';
+const publisher = spawnSync('git', ['grep', '-l', publisherId, '--', '.'], { encoding: 'utf8' });
+assert.equal(publisher.status, 1, publisher.stdout || publisher.stderr);
 
 const headers = await read('_headers');
 assert.match(headers, /worker-src 'self'/);
@@ -65,6 +110,61 @@ assert.doesNotMatch(principal, /\(\$\)/);
 const example = zhLoan('main').text();
 assert.match(example, /美元/);
 assert.doesNotMatch(example, /\$1,896\.20|\$300,000/);
+assert.doesNotMatch(zhLoan('body').text(), /兴趣/);
+assert.match(zhLoan('[data-cm-source="Interest"]').text(), /利息/);
+const frLoan = load(await read('fr/loan-calculator.html'));
+const frPage = frLoan('main').text();
+assert.match(frLoan('label[for=prin]').text(), /dollar des États-Unis/);
+assert.match(frPage, /dollar des États-Unis/);
+assert.doesNotMatch(frPage, /\d[\d\s\u00a0\u202f.,]*\$|\$\s*\d/);
+const jaLoan = load(await read('ja/loan-calculator.html'));
+assert.match(jaLoan('label[for=prin]').text(), /米ドル/);
+assert.doesNotMatch(jaLoan('label[for=prin]').text(), /（ドル）/);
+assert.match(jaLoan('main').text(), /米ドル/);
+assert.doesNotMatch(jaLoan('main').text(), /\$/);
+const pcmLoan = load(await read('pcm/loan-calculator.html'));
+const pcmPrincipal = pcmLoan('label[for=prin]').text();
+assert.match(pcmPrincipal, /US Dollar/);
+assert.doesNotMatch(pcmPrincipal, /Loan principal/);
+assert.doesNotMatch(load(await read('ur/loan-calculator.html'))('body').text(), /دلچسپی/);
+assert.match(
+  load(await read('bn/loan-calculator.html'))('[data-cm-source="Interest"]').text(),
+  /সুদ/,
+);
+for (const file of [
+  'ai.html',
+  'about.html',
+  'privacy.html',
+  'ranking.html',
+  'workspace.html',
+  'methodology.html',
+  'contact.html',
+  'terms.html',
+  '404.html',
+]) {
+  const html = await read(file);
+  assert.doesNotMatch(html, /src="\/assets\/dist\/cm-catalog-v3\./, file);
+  assert.match(html, /data-cm-catalog-source="\/assets\/dist\/cm-catalog-v3\./, file);
+}
+assert.match(await read('directory.html'), /src="\/assets\/dist\/cm-catalog-v3\./);
+const aiSource = await read('assets/cm-ai.js');
+const showPlan = aiSource.slice(aiSource.indexOf('async function showPlan'));
+assert.match(showPlan, /await ensureCatalog\(\)/);
+assert.ok(showPlan.indexOf('await ensureCatalog()') < showPlan.indexOf('renderPlan(openStep)'));
+assert.doesNotMatch(aiSource.replace(showPlan, ''), /renderPlan\(/);
+const rankingSource = await read('assets/cm-ranking.js');
+const localize = rankingSource.slice(rankingSource.indexOf('function localize'));
+assert.match(rankingSource, /function syncUsage/);
+assert.ok(localize.indexOf('syncUsage()') < localize.indexOf('if (!catalogReady()) return'));
+const workspaceTools = await read('assets/cm-workspace-tools.js');
+assert.match(workspaceTools, /cardLabel/);
+assert.match(workspaceTools, /await window\.CMCatalogLoad\(\)/);
+assert.match(workspaceTools, /card\.slug/);
+assert.match(
+  await read('loan-calculator.html'),
+  /data-cm-catalog-source="\/assets\/dist\/cm-catalog-v3\./,
+);
+assert.doesNotMatch(await read('loan-calculator.html'), /src="\/assets\/dist\/cm-catalog-v3\./);
 
 const privacy = load(await read('zh-cn/privacy.html'));
 const privacyText = privacy('main').text();
@@ -101,6 +201,10 @@ assert.match(sw, /request\.destination === 'iframe'/);
 assert.match(sw, /cache-page/);
 assert.match(sw, /cache-locale/);
 assert.match(sw, /This page is not available offline/);
+assert.match(sw, /Cette page n’est pas disponible hors ligne/);
+assert.match(sw, /このページはオフラインでは利用できません/);
+assert.match(sw, /chooseOfflineLocale/);
+assert.doesNotMatch(sw, /"\/fr\/loan-calculator"/);
 assert.doesNotMatch(sw, /cache\.match\(SHELL\)|cache\.match\('\/'\)|cache\.match\("\/"\)/);
 const shell = await read('assets/cm-shell.js');
 assert.match(shell, /dataset\.cmOfflineWorker/);

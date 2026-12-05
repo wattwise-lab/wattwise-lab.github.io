@@ -5304,7 +5304,7 @@ window.CMPreferenceStore = (() => {
 })();
 
 ;
-window.CMTranslationAssets={"zh-CN":"/assets/dist/zh-CN.bfbb9cca4db5.js","hi":"/assets/dist/hi.38d66e6c8c63.js","es":"/assets/dist/es.6d49f8d52be8.js","ar":"/assets/dist/ar.4d675cc472f3.js","fr":"/assets/dist/fr.d1b1f202aa2d.js","bn":"/assets/dist/bn.b05a5b4675f0.js","pt":"/assets/dist/pt.7d1f4e99c336.js","id":"/assets/dist/id.5e3296c0533f.js","ur":"/assets/dist/ur.b88f08c9917b.js","ru":"/assets/dist/ru.dc9a8ea18cad.js","de":"/assets/dist/de.beb367a6f861.js","ja":"/assets/dist/ja.a3ab4c609b1e.js","pcm":"/assets/dist/pcm.04f6c3bec20c.js","mr":"/assets/dist/mr.ac56319ee53e.js","vi":"/assets/dist/vi.c08825fb91c4.js","te":"/assets/dist/te.aa75f843940e.js","sw":"/assets/dist/sw.06fd56294224.js","ha":"/assets/dist/ha.955fedcf3f66.js","tr":"/assets/dist/tr.e91f9ce55ea9.js"};
+window.CMTranslationAssets={"zh-CN":"/assets/dist/zh-CN.baed25ef3bc3.js","hi":"/assets/dist/hi.38d66e6c8c63.js","es":"/assets/dist/es.6d49f8d52be8.js","ar":"/assets/dist/ar.4d675cc472f3.js","fr":"/assets/dist/fr.d1b1f202aa2d.js","bn":"/assets/dist/bn.60c0c8890f1f.js","pt":"/assets/dist/pt.7d1f4e99c336.js","id":"/assets/dist/id.5e3296c0533f.js","ur":"/assets/dist/ur.f4120340245f.js","ru":"/assets/dist/ru.dc9a8ea18cad.js","de":"/assets/dist/de.beb367a6f861.js","ja":"/assets/dist/ja.a3ab4c609b1e.js","pcm":"/assets/dist/pcm.3a7366302a6f.js","mr":"/assets/dist/mr.ac56319ee53e.js","vi":"/assets/dist/vi.c08825fb91c4.js","te":"/assets/dist/te.aa75f843940e.js","sw":"/assets/dist/sw.06fd56294224.js","ha":"/assets/dist/ha.955fedcf3f66.js","tr":"/assets/dist/tr.e91f9ce55ea9.js"};
 
 ;
 window.CMI18n = (() => {
@@ -5388,33 +5388,48 @@ window.CMI18n = (() => {
     moneyNames.set(key, name);
     return name;
   }
-  // Dollar amounts on this site are US dollars. Formatting changes grouping only.
+  // Keep in step with scripts/money-locale.mjs. ドル on money labels means US dollars.
+  function normalizeJaDollars(text) {
+    if (lang !== 'ja' || !text || !text.includes('ドル')) return text;
+    return text
+      .replaceAll('（ドル）', '（米ドル）')
+      .replaceAll('(ドル)', '(米ドル)')
+      .replaceAll('名目ドル', '名目米ドル')
+      .replaceAll('将来ドル', '将来米ドル')
+      .replace(/([\d}\s])ドル/g, (full, mark) => mark + '米ドル');
+  }
+  function moneyPhrase(intPart, frac, name) {
+    const value = Number(String(intPart).replaceAll(',', '') + (frac ? '.' + frac : ''));
+    if (!Number.isFinite(value)) return null;
+    const digits = frac ? frac.length : 0;
+    return (
+      new Intl.NumberFormat(formatLocale(), {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }).format(value) +
+      '\u00a0' +
+      name
+    );
+  }
+  // Dollar amounts on this site are US dollars. A trailing "$" is the same amount.
   function presentMoney(text) {
-    if (!text || (text.indexOf('$') < 0 && text.indexOf('USD') < 0 && text.indexOf('＄') < 0))
-      return text;
+    if (!text) return text;
+    let out = normalizeJaDollars(text);
+    if (out.indexOf('$') < 0 && out.indexOf('USD') < 0 && out.indexOf('＄') < 0) return out;
     const name = currencyDisplayName('USD');
-    let out = text.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
+    out = out.replace(/[（(]\s*[$＄]\s*[）)]/g, (mark) =>
       mark.includes('（') || mark.includes('）') ? '（' + name + '）' : '(' + name + ')',
     );
     out = out.replace(/([（(])\s*USD\b/g, (whole, open) => open + name);
     // A result that is only "$64.00" stays in currency-symbol form.
-    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim()))
+    if (!/^(?:US)?[$＄]\d[\d,.]*$/.test(out.trim())) {
+      const amount = (full, intPart, frac) => moneyPhrase(intPart, frac, name) || full;
+      out = out.replace(/(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g, amount);
       out = out.replace(
-        /(?:US)?[$＄](\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?/g,
-        (full, intPart, frac) => {
-          const value = Number(intPart.replaceAll(',', '') + (frac ? '.' + frac : ''));
-          if (!Number.isFinite(value)) return full;
-          const digits = frac ? frac.length : 0;
-          return (
-            new Intl.NumberFormat(formatLocale(), {
-              minimumFractionDigits: digits,
-              maximumFractionDigits: digits,
-            }).format(value) +
-            '\u00a0' +
-            name
-          );
-        },
+        /(?<![\p{L}])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,4}))?[ \t\u00a0\u202f]*(?:US)?[$＄](?!\d)/gu,
+        amount,
       );
+    }
     return out;
   }
   function ensureTranslations(locale = lang) {

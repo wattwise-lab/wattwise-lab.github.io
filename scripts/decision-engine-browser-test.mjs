@@ -481,10 +481,10 @@ try {
     await entryPage.locator('#subtotal').fill('250');
     await entryPage.locator('#rate').fill('12');
     await entryPage.waitForFunction(() =>
-      document.querySelector('#verdictText').textContent.includes('250 $'),
+      document.querySelector('#verdictText').textContent.includes('sous-total'),
     );
     const taxVerdict = await entryPage.locator('#verdictText').innerText();
-    assert.match(taxVerdict, /sous-total de 250 \$/);
+    assert.match(taxVerdict, /sous-total de 250[\s\u00a0\u202f]*dollar des États-Unis/);
     assert.match(taxVerdict, /taux de 12%/);
     assert.match(taxVerdict, /est de 30,00/);
     assert.match(taxVerdict, /total TTC de 280,00/);

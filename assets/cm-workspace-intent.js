@@ -76,77 +76,85 @@
   dialog.addEventListener('close', () => input.focus());
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const parsed = P.parse(input.value, { translate: I.translate });
-    status.textContent = '';
-    if (parsed.error) {
-      status.textContent = t(parsed.error);
-      return;
-    }
-    for (const row of parsed.matched) {
-      const rule = window.CMIntentSchema?.[parsed.slug]?.[row.id];
-      if (!rule) {
-        status.textContent = t(
-          'Input preview is unavailable. Open the calculator to enter values.|暂时无法预览输入，请打开计算器直接填写。',
-        );
+    const run = () => {
+      const parsed = P.parse(input.value, { translate: I.translate });
+      status.textContent = '';
+      if (parsed.error) {
+        status.textContent = t(parsed.error);
         return;
       }
-      const probe = document.createElement('input');
-      probe.type = 'number';
-      probe.min = rule.min;
-      probe.max = rule.max;
-      probe.step = rule.step;
-      probe.defaultValue = rule.value;
-      probe.value = String(row.value);
-      if (!probe.validity.valid) {
-        status.textContent =
-          t(row.label) +
-          ': ' +
-          t(
-            'Value is outside the calculator’s allowed range or step.|数值不在允许范围内，或不符合规定的取值间隔。',
+      for (const row of parsed.matched) {
+        const rule = window.CMIntentSchema?.[parsed.slug]?.[row.id];
+        if (!rule) {
+          status.textContent = t(
+            'Input preview is unavailable. Open the calculator to enter values.|暂时无法预览输入，请打开计算器直接填写。',
           );
-        return;
+          return;
+        }
+        const probe = document.createElement('input');
+        probe.type = 'number';
+        probe.min = rule.min;
+        probe.max = rule.max;
+        probe.step = rule.step;
+        probe.defaultValue = rule.value;
+        probe.value = String(row.value);
+        if (!probe.validity.valid) {
+          status.textContent =
+            t(row.label) +
+            ': ' +
+            t(
+              'Value is outside the calculator’s allowed range or step.|数值不在允许范围内，或不符合规定的取值间隔。',
+            );
+          return;
+        }
       }
-    }
-    proposal = parsed;
-    const tool = window.CMCatalog.find((x) => x.slug === parsed.slug);
-    title.textContent = tool.names?.[I.language] || I.translate(tool.name);
-    note.textContent = t(
-      'Review these values. Other fields keep their example defaults. Currency is not inferred or converted; check tax, insurance and local assumptions in the card.|请核对这些数值，其余字段保留示例默认值。不推断或转换货币，请在卡片内检查税费、保险与当地假设。',
-    );
-    list.replaceChildren();
-    for (const row of parsed.matched) {
-      const box = el('div'),
-        dt = el('dt', t(row.label)),
-        dd = el(
-          'dd',
-          I.number(row.value, { maximumSignificantDigits: 15 }) +
-            (row.sourcePercent !== undefined
-              ? ' (' + row.sourcePercent + '% × ' + t('Home price|房价') + ')'
-              : ''),
-        );
-      box.append(dt, dd);
-      list.append(box);
-    }
-    const full = A.cards().length >= 4;
-    replaceLabel.hidden = replace.hidden = !full;
-    replace.required = full;
-    replace.replaceChildren(
-      new Option(t('Choose a card|请选择卡片'), ''),
-      ...A.cards().map(
-        (card, k) =>
-          new Option(
-            k +
-              1 +
-              '. ' +
-              (window.CMCatalog.find((x) => x.slug === card.slug).names?.[I.language] ||
-                window.CMCatalog.find((x) => x.slug === card.slug).name),
-            String(card.id),
-          ),
-      ),
-    );
-    I.apply(dialog);
-    dialog.showModal();
-    cancel.focus();
+      proposal = parsed;
+      const tool = (window.CMCatalog || []).find((x) => x.slug === parsed.slug) || {
+        name: parsed.slug,
+        names: {},
+      };
+      title.textContent = tool.names?.[I.language] || I.translate(tool.name);
+      note.textContent = t(
+        'Review these values. Other fields keep their example defaults. Currency is not inferred or converted; check tax, insurance and local assumptions in the card.|请核对这些数值，其余字段保留示例默认值。不推断或转换货币，请在卡片内检查税费、保险与当地假设。',
+      );
+      list.replaceChildren();
+      for (const row of parsed.matched) {
+        const box = el('div'),
+          dt = el('dt', t(row.label)),
+          dd = el(
+            'dd',
+            I.number(row.value, { maximumSignificantDigits: 15 }) +
+              (row.sourcePercent !== undefined
+                ? ' (' + row.sourcePercent + '% × ' + t('Home price|房价') + ')'
+                : ''),
+          );
+        box.append(dt, dd);
+        list.append(box);
+      }
+      const full = A.cards().length >= 4;
+      replaceLabel.hidden = replace.hidden = !full;
+      replace.required = full;
+      replace.replaceChildren(
+        new Option(t('Choose a card|请选择卡片'), ''),
+        ...A.cards().map(
+          (card, k) =>
+            new Option(
+              k +
+                1 +
+                '. ' +
+                ((window.CMCatalog || []).find((x) => x.slug === card.slug)?.names?.[I.language] ||
+                  (window.CMCatalog || []).find((x) => x.slug === card.slug)?.name ||
+                  card.slug),
+              String(card.id),
+            ),
+        ),
+      );
+      I.apply(dialog);
+      dialog.showModal();
+      cancel.focus();
+    };
+    if ((window.CMCatalog || []).length >= 500 || !window.CMCatalogLoad) run();
+    else window.CMCatalogLoad().then(run).catch(run);
   });
   dialogForm.addEventListener('submit', (event) => {
     event.preventDefault();

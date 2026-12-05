@@ -10,6 +10,163 @@ import { createHash } from 'node:crypto';
 // the other /assets/dist scripts. The hash is not written into this source, or
 // the filename and the bytes would depend on each other.
 
+export const offlineMessages = {
+  en: {
+    title: 'Offline | CalcMintly',
+    heading: 'This page is not available offline',
+    body: 'Open the CalcMintly home page. The keypad and the eight everyday calculators stay available after they have been loaded once. Another language is stored after you open that language.',
+    home: 'Open CalcMintly',
+  },
+  'zh-CN': {
+    title: '离线 | CalcMintly',
+    heading: '此页面在离线时不可用',
+    body: '请打开 CalcMintly 首页。键盘计算器和八个常用计算器在加载过一次后仍可使用。其他语言会在你打开该语言后保存。',
+    home: '打开 CalcMintly',
+  },
+  hi: {
+    title: 'ऑफ़लाइन | CalcMintly',
+    heading: 'यह पृष्ठ ऑफ़लाइन उपलब्ध नहीं है',
+    body: 'CalcMintly का मुखपृष्ठ खोलें। कीपैड और आठ रोज़मर्रा के कैलकुलेटर एक बार लोड होने के बाद उपलब्ध रहते हैं। कोई अन्य भाषा उसे खोलने के बाद सहेजी जाती है।',
+    home: 'CalcMintly खोलें',
+  },
+  es: {
+    title: 'Sin conexión | CalcMintly',
+    heading: 'Esta página no está disponible sin conexión',
+    body: 'Abra la página de inicio de CalcMintly. El teclado y las ocho calculadoras habituales siguen disponibles después de cargarse una vez. Otro idioma se guarda después de abrirlo.',
+    home: 'Abrir CalcMintly',
+  },
+  ar: {
+    title: 'دون اتصال | CalcMintly',
+    heading: 'هذه الصفحة غير متاحة دون اتصال',
+    body: 'افتح صفحة CalcMintly الرئيسية. تبقى لوحة المفاتيح والآلات الحاسبة الثماني اليومية متاحة بعد تحميلها مرة واحدة. تُحفظ لغة أخرى بعد فتحها.',
+    home: 'فتح CalcMintly',
+  },
+  fr: {
+    title: 'Hors ligne | CalcMintly',
+    heading: 'Cette page n’est pas disponible hors ligne',
+    body: 'Ouvrez la page d’accueil de CalcMintly. Le clavier et les huit calculatrices courantes restent disponibles après un premier chargement. Une autre langue est enregistrée après que vous l’avez ouverte.',
+    home: 'Ouvrir CalcMintly',
+  },
+  bn: {
+    title: 'অফলাইন | CalcMintly',
+    heading: 'এই পৃষ্ঠা অফলাইনে পাওয়া যায় না',
+    body: 'CalcMintly-এর প্রথম পাতা খুলুন। কীপ্যাড এবং আটটি দৈনন্দিন ক্যালকুলেটর একবার লোড হলে পরেও থাকে। অন্য ভাষা সেটি খোলার পর সংরক্ষিত হয়।',
+    home: 'CalcMintly খুলুন',
+  },
+  pt: {
+    title: 'Offline | CalcMintly',
+    heading: 'Esta página não está disponível offline',
+    body: 'Abra a página inicial do CalcMintly. O teclado e as oito calculadoras do dia a dia continuam disponíveis depois de carregados uma vez. Outro idioma fica guardado depois de o abrir.',
+    home: 'Abrir CalcMintly',
+  },
+  id: {
+    title: 'Luring | CalcMintly',
+    heading: 'Halaman ini tidak tersedia saat luring',
+    body: 'Buka beranda CalcMintly. Papan tombol dan delapan kalkulator harian tetap tersedia setelah dimuat sekali. Bahasa lain disimpan setelah Anda membukanya.',
+    home: 'Buka CalcMintly',
+  },
+  ur: {
+    title: 'آف لائن | CalcMintly',
+    heading: 'یہ صفحہ آف لائن دستیاب نہیں',
+    body: 'CalcMintly کا ابتدائی صفحہ کھولیں۔ کی پیڈ اور آٹھ روزمرہ کیلکولیٹر ایک بار لوڈ ہونے کے بعد دستیاب رہتے ہیں۔ کوئی اور زبان اسے کھولنے کے بعد محفوظ ہوتی ہے۔',
+    home: 'CalcMintly کھولیں',
+  },
+  ru: {
+    title: 'Офлайн | CalcMintly',
+    heading: 'Эта страница недоступна офлайн',
+    body: 'Откройте главную страницу CalcMintly. Клавиатура и восемь повседневных калькуляторов остаются доступны после первой загрузки. Другой язык сохраняется после того, как вы его откроете.',
+    home: 'Открыть CalcMintly',
+  },
+  de: {
+    title: 'Offline | CalcMintly',
+    heading: 'Diese Seite ist offline nicht verfügbar',
+    body: 'Öffnen Sie die Startseite von CalcMintly. Tastatur und die acht Alltagsrechner bleiben verfügbar, nachdem sie einmal geladen wurden. Eine weitere Sprache wird gespeichert, nachdem Sie sie geöffnet haben.',
+    home: 'CalcMintly öffnen',
+  },
+  ja: {
+    title: 'オフライン | CalcMintly',
+    heading: 'このページはオフラインでは利用できません',
+    body: 'CalcMintly のホームを開いてください。キーパッドと八つの日常電卓は、一度読み込むとオフラインでも使えます。他の言語は、その言語を開いた後に保存されます。',
+    home: 'CalcMintly を開く',
+  },
+  pcm: {
+    title: 'Offline | CalcMintly',
+    heading: 'Dis page no dey available offline',
+    body: 'Open CalcMintly home page. The keypad and the eight everyday calculators still dey after you don load dem once. Another language dey save after you open that language.',
+    home: 'Open CalcMintly',
+  },
+  mr: {
+    title: 'ऑफलाइन | CalcMintly',
+    heading: 'हे पान ऑफलाइन उपलब्ध नाही',
+    body: 'CalcMintly चे मुख्य पान उघडा. कीपॅड आणि आठ रोजची कॅल्क्युलेटर एकदा लोड झाल्यावर उपलब्ध राहतात. दुसरी भाषा ती उघडल्यावर साठवली जाते.',
+    home: 'CalcMintly उघडा',
+  },
+  vi: {
+    title: 'Ngoại tuyến | CalcMintly',
+    heading: 'Trang này không dùng được khi ngoại tuyến',
+    body: 'Hãy mở trang chủ CalcMintly. Bàn phím và tám máy tính thường dùng vẫn dùng được sau khi đã tải một lần. Ngôn ngữ khác được lưu sau khi bạn mở ngôn ngữ đó.',
+    home: 'Mở CalcMintly',
+  },
+  te: {
+    title: 'ఆఫ్‌లైన్ | CalcMintly',
+    heading: 'ఈ పేజీ ఆఫ్‌లైన్‌లో అందుబాటులో లేదు',
+    body: 'CalcMintly మొదటి పేజీని తెరవండి. కీప్యాడ్ మరియు ఎనిమిది రోజువారీ కాలిక్యులేటర్లు ఒకసారి లోడ్ అయిన తర్వాత అందుబాటులో ఉంటాయి. మరో భాషను తెరిచిన తర్వాత అది భద్రమవుతుంది.',
+    home: 'CalcMintly తెరవండి',
+  },
+  sw: {
+    title: 'Nje ya mtandao | CalcMintly',
+    heading: 'Ukurasa huu haupatikani nje ya mtandao',
+    body: 'Fungua ukurasa wa kwanza wa CalcMintly. Kibodi na vikokotoo nane vya kila siku hubaki baada ya kupakiwa mara moja. Lugha nyingine huhifadhiwa baada ya kuifungua.',
+    home: 'Fungua CalcMintly',
+  },
+  ha: {
+    title: 'Ba tare da intanet ba | CalcMintly',
+    heading: 'Wannan shafi ba ya samuwa ba tare da intanet ba',
+    body: 'Buɗe shafin farko na CalcMintly. Kibod da kalkuleta guda takwas na yau da kullum suna nan bayan an loda su sau ɗaya. Wani harshe yana ajiye bayan ka buɗe shi.',
+    home: 'Buɗe CalcMintly',
+  },
+  tr: {
+    title: 'Çevrimdışı | CalcMintly',
+    heading: 'Bu sayfa çevrimdışı kullanılamaz',
+    body: 'CalcMintly ana sayfasını açın. Tuş takımı ve sekiz günlük hesap makinesi bir kez yüklendikten sonra kullanılabilir kalır. Başka bir dil, o dili açtıktan sonra saklanır.',
+    home: 'CalcMintly’yi aç',
+  },
+};
+
+// The requested page's locale wins. A language already opened on this device is next.
+// Accept-Language is used only when neither is known. English remains the fallback.
+export function chooseOfflineLocale(pathname, acceptLanguage, visitedLocale, copy) {
+  const table = copy || {};
+  const segment =
+    String(pathname || '')
+      .split('/')
+      .filter(Boolean)[0] || '';
+  const lower = segment.toLowerCase();
+  const fromPath = lower === 'zh-cn' ? 'zh-CN' : Object.hasOwn(table, segment) ? segment : '';
+  if (fromPath) return fromPath;
+  if (visitedLocale && Object.hasOwn(table, visitedLocale)) return visitedLocale;
+  const ranks = [];
+  for (const part of String(acceptLanguage || '').split(',')) {
+    const [raw, ...params] = part.trim().split(';');
+    const tag = raw.trim().toLowerCase();
+    if (!tag || tag === '*') continue;
+    let q = 1;
+    for (const param of params) {
+      const [key, value] = param.trim().split('=');
+      if (key === 'q') q = Number(value);
+    }
+    if (Number.isFinite(q)) ranks.push([tag, q]);
+  }
+  ranks.sort((a, b) => b[1] - a[1]);
+  for (const [tag] of ranks) {
+    if (tag === 'zh-cn' || tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
+    const primary = tag.split('-')[0];
+    if (Object.hasOwn(table, tag)) return tag;
+    if (Object.hasOwn(table, primary)) return primary;
+  }
+  return 'en';
+}
+
 const pinned = [
   'basic-calculator',
   'scientific-calculator',
@@ -107,6 +264,8 @@ const LOCALE_PREFIX = {
 };
 const KNOWN = new Set();
 const localeJobs = new Map();
+const OFFLINE_COPY = ${JSON.stringify(offlineMessages)};
+let visitedLocale = '';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -153,10 +312,43 @@ async function fromNetwork(request) {
   return response;
 }
 
-function offlineDocument() {
+function escapeHtml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+${chooseOfflineLocale.toString()}
+
+function offlineDocument(request) {
+  const locale = chooseOfflineLocale(
+    new URL(request.url).pathname,
+    request.headers.get('accept-language'),
+    visitedLocale,
+    OFFLINE_COPY,
+  );
+  const copy = OFFLINE_COPY[locale] || OFFLINE_COPY.en;
+  const dir = locale === 'ar' || locale === 'ur' ? 'rtl' : 'ltr';
   return new Response(
-    '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline | CalcMintly</title><body style="font:16px/1.5 system-ui,sans-serif;margin:24px"><h1>This page is not available offline</h1><p>Open the CalcMintly home page. The keypad and the eight everyday calculators stay available after they have been loaded once. Another language is stored after you open that language.</p><p><a href="/">Open CalcMintly</a></p></body></html>',
-    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+    '<!DOCTYPE html><html lang="' +
+      locale +
+      '" dir="' +
+      dir +
+      '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+      escapeHtml(copy.title) +
+      '</title><body style="font:16px/1.5 system-ui,sans-serif;margin:24px"><h1>' +
+      escapeHtml(copy.heading) +
+      '</h1><p>' +
+      escapeHtml(copy.body) +
+      '</p><p><a href="/">' +
+      escapeHtml(copy.home) +
+      '</a></p></body></html>',
+    {
+      status: 503,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Language': locale,
+      },
+    },
   );
 }
 
@@ -172,7 +364,7 @@ async function networkFirst(request) {
       (await cache.match(path)) ||
       (await cache.match(request, { ignoreSearch: true }));
     if (cached) return cached;
-    return offlineDocument();
+    return offlineDocument(request);
   }
 }
 
@@ -241,6 +433,7 @@ self.addEventListener('message', (event) => {
   }
   if (data.type === 'cache-locale' && typeof data.locale === 'string') {
     if (!Object.prototype.hasOwnProperty.call(LOCALE_PREFIX, data.locale)) return;
+    if (Object.prototype.hasOwnProperty.call(OFFLINE_COPY, data.locale)) visitedLocale = data.locale;
     event.waitUntil(cacheLocale(data.locale));
   }
 });

@@ -142,6 +142,34 @@
       'age-calculator',
       'unit-converter',
     ];
+    function catalogReady() {
+      return Array.isArray(window.CMCatalog) && window.CMCatalog.length >= 500;
+    }
+    function loadFullCatalog() {
+      if (catalogReady()) return Promise.resolve(window.CMCatalog);
+      if (loadFullCatalog.pending) return loadFullCatalog.pending;
+      const source = commandButton.dataset.cmCatalogSource;
+      if (!source) return Promise.reject(new Error('catalog'));
+      loadFullCatalog.pending = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = source;
+        script.onload = () => {
+          if (catalogReady()) resolve(window.CMCatalog);
+          else {
+            loadFullCatalog.pending = null;
+            reject(new Error('catalog'));
+          }
+        };
+        script.onerror = () => {
+          loadFullCatalog.pending = null;
+          script.remove();
+          reject(new Error('catalog'));
+        };
+        document.head.append(script);
+      });
+      return loadFullCatalog.pending;
+    }
+    window.CMCatalogLoad = loadFullCatalog;
     let catalogLoading = false;
     function renderSearch() {
       title.textContent = I.t('searchLabel');
@@ -187,20 +215,17 @@
       renderSearch();
       dialog.showModal();
       input.focus();
-      if ((window.CMCatalog || []).length < 500 && !catalogLoading) {
+      if (!catalogReady() && !catalogLoading) {
         catalogLoading = true;
-        const script = document.createElement('script');
-        script.src = commandButton.dataset.cmCatalogSource;
-        script.onload = () => {
-          catalogLoading = false;
-          renderSearch();
-        };
-        script.onerror = () => {
-          catalogLoading = false;
-          renderSearch();
-          script.remove();
-        };
-        document.head.append(script);
+        loadFullCatalog()
+          .then(() => {
+            catalogLoading = false;
+            renderSearch();
+          })
+          .catch(() => {
+            catalogLoading = false;
+            renderSearch();
+          });
       }
     }
     commandButton.addEventListener('click', openSearch);

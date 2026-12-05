@@ -1,8 +1,70 @@
 (() => {
   'use strict';
-  const $ = (id) => document.getElementById(id === 'ws-language' ? 'cm-site-language' : id),
-    catalog = window.CMCatalog || [],
+  const $ = (id) => document.getElementById(id === 'ws-language' ? 'cm-site-language' : id);
+  window.CMCatalog = window.CMCatalog || [];
+  let catalog = window.CMCatalog,
     bySlug = new Map(catalog.map((x) => [x.slug, x]));
+  function catalogReady() {
+    return catalog.length >= 500;
+  }
+  function catalogCount() {
+    if (catalogReady()) return catalog.length;
+    const baked = Number(document.body?.dataset.cmCatalogCount);
+    return Number.isInteger(baked) && baked > 0 ? baked : catalog.length;
+  }
+  function adoptCatalog() {
+    if (!Array.isArray(window.CMCatalog) || window.CMCatalog.length < 500) return;
+    catalog = window.CMCatalog;
+    bySlug = new Map(catalog.map((x) => [x.slug, x]));
+  }
+  function ensureCatalog() {
+    adoptCatalog();
+    if (catalogReady()) return Promise.resolve(catalog);
+    if (!window.CMCatalogLoad) return Promise.reject(new Error('catalog'));
+    return window.CMCatalogLoad().then((list) => {
+      catalog = list;
+      bySlug = new Map(catalog.map((x) => [x.slug, x]));
+      return list;
+    });
+  }
+  function slugShape(slug) {
+    return typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  }
+  function knownSlug(slug) {
+    return catalogReady() ? bySlug.has(slug) : slugShape(slug);
+  }
+  function entry(slug) {
+    return (
+      bySlug.get(slug) || {
+        slug,
+        name: String(slug || '').replaceAll('-', ' '),
+        domain: '',
+        names: {},
+        descriptions: {},
+      }
+    );
+  }
+  function visibleTitle(card) {
+    const data = bySlug.get(card.slug);
+    if (data) return toolName(data);
+    const heading = card.frame?.contentDocument
+      ?.querySelector('h1')
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+    return heading || String(card.slug || '').replaceAll('-', ' ');
+  }
+  function applyCardTitle(card) {
+    if (!card.node) return;
+    const title = visibleTitle(card);
+    const h2 = card.node.querySelector('h2');
+    if (h2) h2.textContent = title;
+    card.node.setAttribute('aria-label', title);
+    if (card.frame) card.frame.title = title;
+    const data = bySlug.get(card.slug);
+    const category = card.node.querySelector('.ws-card-category');
+    if (data?.domain && category?.lastChild)
+      category.lastChild.textContent = domainName(data.domain);
+  }
   const copy = {
     en: {
       skip: 'Skip to workspace',
@@ -56,9 +118,9 @@
       emptyTitle: 'Add a calculator here',
       emptyHint:
         'Search all ' +
-        catalog.length +
+        catalogCount() +
         ' tools, or add the same one twice to compare your numbers.',
-      count: (n) => `${n} of 4 calculators · ${catalog.length} available`,
+      count: (n) => `${n} of 4 calculators · ${catalogCount()} available`,
       pickerHint: 'Search by name or purpose. Every calculator on the site is available here.',
       replaceHint: 'Choose a new calculator for this card. Other cards keep their inputs.',
       matches: (n, a, b) => `${n} matches · Showing ${a}–${b}`,
@@ -137,8 +199,8 @@
       loading: '正在加载计算器…',
       emptyTitle: '在这里添加计算器',
       emptyHint:
-        '全部 ' + catalog.length + ' 个工具都能查找，也可以重复添加同一个工具，比较两组数值。',
-      count: (n) => `已使用 ${n} / 4 个位置 · 共 ${catalog.length} 个工具可选`,
+        '全部 ' + catalogCount() + ' 个工具都能查找，也可以重复添加同一个工具，比较两组数值。',
+      count: (n) => `已使用 ${n} / 4 个位置 · 共 ${catalogCount()} 个工具可选`,
       pickerHint: '按名称或用途搜索。网站现有的计算器都可以添加。',
       replaceHint: '选择这块卡片的新计算器，其余卡片的输入会保留。',
       matches: (n, a, b) => `找到 ${n} 个 · 显示第 ${a}–${b} 项`,
@@ -195,7 +257,7 @@
       return (n) =>
         window.CMI18n.number(n) +
         ' / 4 · ' +
-        window.CMI18n.number(catalog.length) +
+        window.CMI18n.number(catalogCount()) +
         ' ' +
         window.CMI18n.t('results');
     if (k === 'matches')
@@ -265,7 +327,7 @@
         const old = JSON.parse(localStorage.getItem('calcmintly.workspace.v1'));
         if (old?.version === 1 && Array.isArray(old.slugs)) v = old.slugs;
       }
-      return Array.isArray(v) ? v.filter((s) => bySlug.has(s)).slice(0, 4) : null;
+      return Array.isArray(v) ? v.filter((s) => knownSlug(s)).slice(0, 4) : null;
     } catch {
       return null;
     }
@@ -350,7 +412,7 @@
     }
   }
   function mount(card) {
-    const data = bySlug.get(card.slug),
+    const data = entry(card.slug),
       section = el('article', 'ws-card');
     section.id = 'desk-' + card.id;
     section.tabIndex = -1;
@@ -478,6 +540,7 @@
           card.pendingValues = null;
         }
         if (!current(d, version)) return;
+        applyCardTitle(card);
         fit(card);
         loading.remove();
         card.ready = true;
@@ -554,7 +617,7 @@
     }
     $('ws-jump').replaceChildren(
       ...cards.map((c, i) =>
-        button(i + 1 + '. ' + toolName(bySlug.get(c.slug)), () => {
+        button(i + 1 + '. ' + toolName(entry(c.slug)), () => {
           c.node.scrollIntoView({ block: 'start' });
           c.node.focus({ preventScroll: true });
         }),
@@ -568,7 +631,7 @@
     document.dispatchEvent(new Event('cm:workspace-change'));
   }
   function add(slug, replace) {
-    if (!bySlug.has(slug)) return;
+    if (!knownSlug(slug)) return;
     if (replace !== null) {
       const i = cards.findIndex((c) => c.id === replace);
       if (i < 0) return;
@@ -634,12 +697,28 @@
     pickerQuery = query;
     pickerDomain = 'all';
     $('picker-search').value = query;
-    $('picker-domain').value = 'all';
-    $('picker-title').textContent = t(id === null && cards.length < 4 ? 'add' : 'replace');
-    $('picker-hint').textContent = t(id === null ? 'pickerHint' : 'replaceHint');
-    drawPicker();
-    $('picker').showModal();
-    $('picker-search').focus();
+    const show = () => {
+      updateShell();
+      $('picker-domain').value = 'all';
+      $('picker-title').textContent = t(id === null && cards.length < 4 ? 'add' : 'replace');
+      $('picker-hint').textContent = t(id === null ? 'pickerHint' : 'replaceHint');
+      drawPicker();
+      if (!$('picker').open) $('picker').showModal();
+      $('picker-search').focus();
+    };
+    ensureCatalog()
+      .then(() => {
+        for (const card of cards) {
+          if (!card.node) continue;
+          const data = entry(card.slug);
+          const heading = card.node.querySelector('h2');
+          if (heading) heading.textContent = toolName(data);
+          const category = card.node.querySelector('.ws-card-category');
+          if (category?.lastChild) category.lastChild.textContent = domainName(data.domain);
+        }
+        show();
+      })
+      .catch(() => {});
   }
   const clean = (s) =>
     String(s)
@@ -759,7 +838,7 @@
     );
     $('transfer-destination').replaceChildren(
       ...targets.map(
-        (c) => new Option(cards.indexOf(c) + 1 + '. ' + toolName(bySlug.get(c.slug)), String(c.id)),
+        (c) => new Option(cards.indexOf(c) + 1 + '. ' + toolName(entry(c.slug)), String(c.id)),
       ),
     );
     destinationChanged();
@@ -816,23 +895,31 @@
   $('transfer-field').addEventListener('change', preview);
   $('transfer-value').addEventListener('change', preview);
   $('add-tool').addEventListener('click', () => openPicker(null));
+  function redrawPicker(resetPage) {
+    if (resetPage) pickerPage = 1;
+    ensureCatalog()
+      .then(() => {
+        updateShell();
+        $('picker-domain').value = pickerDomain;
+        drawPicker();
+      })
+      .catch(() => {});
+  }
   $('picker-search').addEventListener('input', (e) => {
     pickerQuery = e.target.value;
-    pickerPage = 1;
-    drawPicker();
+    redrawPicker(true);
   });
   $('picker-domain').addEventListener('change', (e) => {
     pickerDomain = e.target.value;
-    pickerPage = 1;
-    drawPicker();
+    redrawPicker(true);
   });
   $('picker-prev').addEventListener('click', () => {
     pickerPage--;
-    drawPicker();
+    redrawPicker(false);
   });
   $('picker-next').addEventListener('click', () => {
     pickerPage++;
-    drawPicker();
+    redrawPicker(false);
   });
   document
     .querySelectorAll('[data-close]')
@@ -872,27 +959,33 @@
       announce(t('added'));
     }),
   );
+  let titledLocale = window.CMI18n.language;
   function updateLanguage() {
+    const previous = titledLocale;
     lang = window.CMI18n.language;
+    titledLocale = lang;
     updateShell();
     for (const card of cards) {
-      const data = bySlug.get(card.slug);
-      card.node.querySelector('h2').textContent = toolName(data);
-      const category = card.node.querySelector('.ws-card-category');
-      category.lastChild.textContent = domainName(data.domain);
+      applyCardTitle(card);
       const ab = card.node.querySelectorAll('.ws-card-actions button');
       ab[1].setAttribute('aria-label', t('earlier'));
       ab[2].setAttribute('aria-label', t('later'));
       ab[3].setAttribute('aria-label', t('remove'));
-      card.node.setAttribute('aria-label', toolName(data));
       card.node.querySelector('.replace').textContent = t('replace');
       card.node.querySelector('.ws-card-footer button').textContent = t('send') + ' →';
       card.node.querySelector('.ws-card-footer a').textContent = t('full');
-      card.frame.title = toolName(data);
+      card.frame.title = visibleTitle(card);
       card.frame.contentWindow.CMI18n?.setLanguage(lang);
     }
     refresh();
     if ($('picker').open) drawPicker();
+    if (previous !== lang && !catalogReady() && window.CMCatalogLoad)
+      ensureCatalog()
+        .then(() => {
+          for (const card of cards) applyCardTitle(card);
+          if ($('picker').open) drawPicker();
+        })
+        .catch(() => {});
   }
   document.addEventListener('cm:language', updateLanguage);
   document.addEventListener('cm:translations', updateLanguage);
@@ -911,7 +1004,7 @@
     replaceAll(slugs) {
       cards.forEach((c) => c.observer?.disconnect());
       cards = slugs
-        .filter((s) => bySlug.has(s))
+        .filter((s) => knownSlug(s))
         .slice(0, 4)
         .map((slug) => ({ id: nextId++, slug }));
       lastRemoved = null;
@@ -926,7 +1019,7 @@
       return value.v === 1 &&
         Array.isArray(value.tools) &&
         value.tools.length <= 4 &&
-        value.tools.every((s) => bySlug.has(s))
+        value.tools.every((s) => knownSlug(s))
         ? value.tools
         : null;
     } catch {
@@ -957,12 +1050,12 @@
   const saved = shared || storageRead();
   if (saved) cards = saved.map((slug) => ({ id: nextId++, slug }));
   const added = new URLSearchParams(location.search).get('add');
-  if (bySlug.has(added)) {
+  if (knownSlug(added)) {
     if (cards.length < 4) cards.push({ id: nextId++, slug: added });
     else pendingAdd = added;
   }
   refresh();
-  if (bySlug.has(added) && !pendingAdd) {
+  if (knownSlug(added) && !pendingAdd) {
     const card = cards[cards.length - 1];
     const reveal = () => {
       revealCard(card);

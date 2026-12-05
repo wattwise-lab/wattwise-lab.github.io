@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const A = window.CMWorkspace,
-    I = window.CMI18n,
-    catalog = window.CMCatalog;
+    I = window.CMI18n;
+  const tools = () => (Array.isArray(window.CMCatalog) ? window.CMCatalog : []);
   if (!A || !I) return;
   const $ = (id) => document.getElementById(id),
     el = (tag, cls, text) => {
@@ -12,7 +12,12 @@
       return e;
     },
     text = (s) => I.pick(s),
-    name = (x) => x.names?.[I.language] || I.translate(x.name),
+    name = (x) => (x ? x.names?.[I.language] || I.translate(x.name) : ''),
+    cardLabel = (card) =>
+      name(tools().find((x) => x.slug === card.slug)) ||
+      card.node?.querySelector('h2')?.textContent?.trim() ||
+      card.slug ||
+      '',
     button = (pair, action, cls = '') => {
       const b = el('button', cls, text(pair));
       b.type = 'button';
@@ -80,7 +85,7 @@
     returnFocus = document.activeElement;
     dialogTitle.textContent = text('Choose a card to replace|选择要替换的卡片');
     message.textContent =
-      name(catalog.find((x) => x.slug === slug)) +
+      name(tools().find((x) => x.slug === slug)) +
       ' · ' +
       text('The other cards keep their current inputs.|其他卡片保留当前输入。');
     options.replaceChildren();
@@ -92,7 +97,7 @@
       new Option(text('Choose a card|请选择卡片'), ''),
       ...A.cards().map(
         (c, k) =>
-          new Option(k + 1 + '. ' + name(catalog.find((x) => x.slug === c.slug)), String(c.id)),
+          new Option(k + 1 + '. ' + name(tools().find((x) => x.slug === c.slug)), String(c.id)),
       ),
     );
     select.required = true;
@@ -108,10 +113,17 @@
   function draw() {
     query = search.value.trim().toLocaleLowerCase();
     const cardCount = A.cards().length,
-      words = query.split(/\s+/).filter(Boolean),
-      matches = [...catalog]
-        .filter((x) => words.every((word) => I.searchText(x).toLocaleLowerCase().includes(word)))
-        .sort((a, b) => a.priority - b.priority);
+      words = query.split(/\s+/).filter(Boolean);
+    if (query && tools().length < 500 && window.CMCatalogLoad) {
+      window
+        .CMCatalogLoad()
+        .then(draw)
+        .catch(() => {});
+      return;
+    }
+    const matches = [...tools()]
+      .filter((x) => words.every((word) => I.searchText(x).toLocaleLowerCase().includes(word)))
+      .sort((a, b) => a.priority - b.priority);
     results.replaceChildren();
     for (const item of matches.slice(0, 8)) {
       const b = button('', () => choose(item.slug), 'ws-direct-tool'),
@@ -233,20 +245,24 @@
       slugs.forEach((slug) => A.add(slug, null));
       return;
     }
-    returnFocus = document.activeElement;
-    dialogTitle.textContent = text(title);
-    message.textContent = text(
-      'This goal pack replaces the current layout with example inputs. Current input values are not saved.|此目标组合将用示例输入替换当前布局，当前输入值不会保存。',
-    );
-    options.replaceChildren(
-      ...slugs.map((slug) => el('p', '', name(catalog.find((x) => x.slug === slug)))),
-    );
-    apply.dataset.cmPair = 'Use this goal pack|使用此目标组合';
-    apply.textContent = text(apply.dataset.cmPair);
-    apply.disabled = false;
-    commit = () => A.replaceAll(slugs);
-    chooser.showModal();
-    cancel.focus();
+    const show = () => {
+      returnFocus = document.activeElement;
+      dialogTitle.textContent = text(title);
+      message.textContent = text(
+        'This goal pack replaces the current layout with example inputs. Current input values are not saved.|此目标组合将用示例输入替换当前布局，当前输入值不会保存。',
+      );
+      options.replaceChildren(
+        ...slugs.map((slug) => el('p', '', name(tools().find((x) => x.slug === slug)))),
+      );
+      apply.dataset.cmPair = 'Use this goal pack|使用此目标组合';
+      apply.textContent = text(apply.dataset.cmPair);
+      apply.disabled = false;
+      commit = () => A.replaceAll(slugs);
+      chooser.showModal();
+      cancel.focus();
+    };
+    if ((window.CMCatalog || []).length >= 500 || !window.CMCatalogLoad) show();
+    else window.CMCatalogLoad().then(show).catch(show);
   }
   const share = button('Share layout|分享布局', async () => {
       const url = new URL(I.url('/workspace'), location.origin);
@@ -263,12 +279,19 @@
         A.announce(I.t('copyFail'));
       }
     }),
-    csv = button('Export results CSV|导出结果 CSV', () => {
+    csv = button('Export results CSV|导出结果 CSV', async () => {
+      if (tools().length < 500 && window.CMCatalogLoad) {
+        try {
+          await window.CMCatalogLoad();
+        } catch {
+          /* The card heading or slug still identifies the row. */
+        }
+      }
       const data = [
         [text('Calculator|计算器'), text('Input or result|输入或结果'), text('Value|数值')],
       ];
       for (const card of A.cards()) {
-        const tool = name(catalog.find((x) => x.slug === card.slug)),
+        const tool = cardLabel(card),
           doc = card.frame?.contentDocument;
         if (!card.ready || !doc) continue;
         for (const input of A.fields(doc)) data.push([tool, A.labelFor(doc, input), input.value]);
@@ -315,11 +338,7 @@
           },
           'ws-overview__item',
         ),
-        strong = el(
-          'strong',
-          '',
-          I.number(index + 1) + ' · ' + name(catalog.find((x) => x.slug === card.slug)),
-        ),
+        strong = el('strong', '', I.number(index + 1) + ' · ' + cardLabel(card)),
         value = el('span'),
         rows = card.ready ? A.results(card) : [];
       delete b.dataset.cmPair;
