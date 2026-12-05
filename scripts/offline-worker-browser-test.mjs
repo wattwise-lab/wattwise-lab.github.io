@@ -150,6 +150,19 @@ try {
   await page.waitForFunction(() =>
     /\d/.test(globalThis.document.querySelector('#result')?.textContent || ''),
   );
+  setOffline(false);
+  await page.evaluate(() => {
+    localStorage.setItem('calcmintly-usage-opt-in-v1', 'yes');
+    localStorage.setItem('calcmintly-local-usage-v1', JSON.stringify({ 'loan-calculator': 3 }));
+  });
+  await page.goto(base + '/ranking', { waitUntil: 'load' });
+  assert.equal(await page.locator('#cm-usage-toggle').isChecked(), true);
+  assert.equal(await page.locator('#cm-ranking-mode option[value=local]').isDisabled(), false);
+  assert.equal(await page.locator('script[src*="cm-catalog-v3"]').count(), 0);
+  await page.locator('#cm-ranking-next').click();
+  await page.waitForFunction(() => (globalThis.CMCatalog || []).length === 500);
+  assert.match(await page.locator('#cm-ranking-position').innerText(), /26/);
+
   await context.close();
 
   setOffline(false);

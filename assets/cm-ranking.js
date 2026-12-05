@@ -24,7 +24,21 @@
   const pair = (value) => I.pick(value),
     name = (x) => x.names?.[I.language] || I.translate(x.name),
     domain = (x) => window.CMHomeCopy?.[I.language]?.domains?.[x.domain] || I.translate(x.domain);
+  function syncUsage() {
+    const enabled = Boolean(window.CMLocalUsage?.enabled());
+    const toggle = $('cm-usage-toggle');
+    const mode = $('cm-ranking-mode');
+    const local = mode?.querySelector('[value=local]');
+    if (toggle) toggle.checked = enabled;
+    if (local) local.disabled = !enabled;
+    if (!enabled && mode?.value === 'local') {
+      mode.value = 'editorial';
+      return true;
+    }
+    return false;
+  }
   function draw() {
+    syncUsage();
     const query = $('cm-ranking-search').value.trim().toLocaleLowerCase(),
       category = $('cm-ranking-category').value,
       mode = $('cm-ranking-mode').value,
@@ -86,12 +100,6 @@
       rows.length;
     $('cm-ranking-prev').disabled = page === 1;
     $('cm-ranking-next').disabled = page === pages;
-    $('cm-usage-toggle').checked = window.CMLocalUsage.enabled();
-    $('cm-ranking-mode').querySelector('[value=local]').disabled = !window.CMLocalUsage.enabled();
-    if (!window.CMLocalUsage.enabled() && mode === 'local') {
-      $('cm-ranking-mode').value = 'editorial';
-      draw();
-    }
   }
   function fillCategories() {
     const category = $('cm-ranking-category'),
@@ -132,15 +140,17 @@
     $('cm-ranking-list').focus();
   });
   $('cm-usage-toggle').addEventListener('change', () => {
-    if (!window.CMLocalUsage.set($('cm-usage-toggle').checked))
+    if (!window.CMLocalUsage.set($('cm-usage-toggle').checked)) {
       $('cm-usage-status').textContent = pair(
         'This browser could not save the preference.|此浏览器无法保存该偏好。',
       );
-    show(false);
+      syncUsage();
+    }
   });
   function localize() {
     I.apply();
     I.translateTree(document.querySelector('main'));
+    syncUsage();
     if (!catalogReady()) return;
     fillCategories();
     draw();
@@ -148,6 +158,7 @@
   document.addEventListener('cm:language', localize);
   document.addEventListener('cm:translations', localize);
   document.addEventListener('cm:usage', () => {
+    syncUsage();
     if (catalogReady()) draw();
   });
   localize();

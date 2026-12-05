@@ -150,6 +150,19 @@ for (const file of [
   assert.match(html, /data-cm-catalog-source="\/assets\/dist\/cm-catalog-v3\./, file);
 }
 assert.match(await read('directory.html'), /src="\/assets\/dist\/cm-catalog-v3\./);
+const aiSource = await read('assets/cm-ai.js');
+const showPlan = aiSource.slice(aiSource.indexOf('async function showPlan'));
+assert.match(showPlan, /await ensureCatalog\(\)/);
+assert.ok(showPlan.indexOf('await ensureCatalog()') < showPlan.indexOf('renderPlan(openStep)'));
+assert.doesNotMatch(aiSource.replace(showPlan, ''), /renderPlan\(/);
+const rankingSource = await read('assets/cm-ranking.js');
+const localize = rankingSource.slice(rankingSource.indexOf('function localize'));
+assert.match(rankingSource, /function syncUsage/);
+assert.ok(localize.indexOf('syncUsage()') < localize.indexOf('if (!catalogReady()) return'));
+const workspaceTools = await read('assets/cm-workspace-tools.js');
+assert.match(workspaceTools, /cardLabel/);
+assert.match(workspaceTools, /await window\.CMCatalogLoad\(\)/);
+assert.match(workspaceTools, /card\.slug/);
 assert.match(
   await read('loan-calculator.html'),
   /data-cm-catalog-source="\/assets\/dist\/cm-catalog-v3\./,

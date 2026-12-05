@@ -13,6 +13,11 @@
     },
     text = (s) => I.pick(s),
     name = (x) => (x ? x.names?.[I.language] || I.translate(x.name) : ''),
+    cardLabel = (card) =>
+      name(tools().find((x) => x.slug === card.slug)) ||
+      card.node?.querySelector('h2')?.textContent?.trim() ||
+      card.slug ||
+      '',
     button = (pair, action, cls = '') => {
       const b = el('button', cls, text(pair));
       b.type = 'button';
@@ -274,12 +279,19 @@
         A.announce(I.t('copyFail'));
       }
     }),
-    csv = button('Export results CSV|导出结果 CSV', () => {
+    csv = button('Export results CSV|导出结果 CSV', async () => {
+      if (tools().length < 500 && window.CMCatalogLoad) {
+        try {
+          await window.CMCatalogLoad();
+        } catch {
+          /* The card heading or slug still identifies the row. */
+        }
+      }
       const data = [
         [text('Calculator|计算器'), text('Input or result|输入或结果'), text('Value|数值')],
       ];
       for (const card of A.cards()) {
-        const tool = name(tools().find((x) => x.slug === card.slug)),
+        const tool = cardLabel(card),
           doc = card.frame?.contentDocument;
         if (!card.ready || !doc) continue;
         for (const input of A.fields(doc)) data.push([tool, A.labelFor(doc, input), input.value]);
@@ -326,11 +338,7 @@
           },
           'ws-overview__item',
         ),
-        strong = el(
-          'strong',
-          '',
-          I.number(index + 1) + ' · ' + name(tools().find((x) => x.slug === card.slug)),
-        ),
+        strong = el('strong', '', I.number(index + 1) + ' · ' + cardLabel(card)),
         value = el('span'),
         rows = card.ready ? A.results(card) : [];
       delete b.dataset.cmPair;
