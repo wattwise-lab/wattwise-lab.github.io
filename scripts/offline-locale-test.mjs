@@ -82,6 +82,14 @@ assert.doesNotMatch(headers, /^\/cm-offline-worker\.js$/m);
 assert.doesNotMatch(headers, /^\/assets\/dist\/cm-offline-worker\.js$/m);
 assert.match(headers, /\/assets\/dist\/\*[\s\S]*max-age=31536000, immutable/);
 assert.match(headers, /connect-src https:\/\/calcmintly-ai\.pages\.dev/);
+const pageCsp =
+  "Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://calcmintly.com/cdn-cgi/rum https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; upgrade-insecure-requests";
+assert.equal(headers.includes(pageCsp), true, 'path-scoped RUM connect-src');
+assert.equal(headers.split('https://calcmintly.com/cdn-cgi/rum').length, 2);
+const afterEmbed = headers.slice(headers.indexOf('/embed/*'));
+assert.match(afterEmbed, /connect-src 'none'/);
+assert.match(afterEmbed, /connect-src https:\/\/calcmintly-ai\.pages\.dev;/);
+assert.doesNotMatch(afterEmbed, /cdn-cgi\/rum/);
 
 const metadata = await read('scripts/site-metadata.mjs');
 assert.match(metadata, /worker-src 'self'/);
@@ -222,5 +230,23 @@ const deLoan = load(await read('de/loan-calculator.html'));
 assert.match(deLoan('label[for=prin]').text(), /US-Dollar/);
 const hiLoan = load(await read('hi/loan-calculator.html'));
 assert.match(hiLoan('main').text(), /3,00,000|यूएस डॉलर/);
+
+function assertPageCsp(html, ai = false) {
+  const csp = load(html)('meta[data-cm-csp]').attr('content');
+  const connect = ai
+    ? 'connect-src https://calcmintly-ai.pages.dev https://calcmintly.com/cdn-cgi/rum https://cloudflareinsights.com https://static.cloudflareinsights.com;'
+    : 'connect-src https://calcmintly.com/cdn-cgi/rum https://cloudflareinsights.com https://static.cloudflareinsights.com;';
+  assert.ok(csp.includes(connect), csp.match(/connect-src [^;]+/)?.[0]);
+  const elementSources = csp.split('; ').find((part) => part.startsWith('script-src-elem '));
+  assert.equal(elementSources.includes("'self'"), false);
+  assert.equal(elementSources.includes('strict-dynamic'), false);
+  assert.match(elementSources, / https:\/\/static\.cloudflareinsights\.com$/);
+}
+assertPageCsp(home);
+assertPageCsp(zhHome);
+assertPageCsp(await read('ar/index.html'));
+assertPageCsp(await read('ai.html'), true);
+assertPageCsp(await read('zh-cn/ai.html'), true);
+assertPageCsp(await read('embed/loan-calculator.html'));
 
 console.log('Offline, currency labels, catalog deferral and privacy wording PASS');

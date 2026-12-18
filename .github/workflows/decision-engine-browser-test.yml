@@ -32,6 +32,9 @@ jobs:
         run: node scripts/offline-worker-browser-test.mjs
         env:
           BROWSER: ${{ matrix.browser }}
+      - name: Check Cloudflare RUM connect-src in Chromium
+        if: matrix.browser == 'chromium' && matrix.shard == 0
+        run: node scripts/csp-connect-browser-test.mjs
       - name: Check every calculator at desktop and phone widths
         run: node scripts/decision-engine-browser-test.mjs
         env:

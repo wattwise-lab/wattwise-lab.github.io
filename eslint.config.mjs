@@ -43,6 +43,10 @@ export default [
     languageOptions: { globals: { document: 'readonly' } },
   },
   {
+    files: ['scripts/csp-connect-browser-test.mjs'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ['assets/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
