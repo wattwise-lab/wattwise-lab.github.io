@@ -48,6 +48,19 @@
     }
     return 'cmr-' + hash.toString(16).padStart(16, '0');
   }
+  function limitDigits(value, digits, mode) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+    const factor = 10 ** digits;
+    const scaled = value * factor;
+    const epsilon = 1e-8;
+    const rounded =
+      mode === 'up'
+        ? Math.ceil(scaled - epsilon)
+        : mode === 'down'
+          ? Math.floor(scaled + epsilon)
+          : Math.round(scaled);
+    return rounded / factor;
+  }
   function shareQuery(values, lock) {
     const params = new URLSearchParams();
     params.set('share', '1');
@@ -76,7 +89,7 @@
     if (values.m < 0 || values.m > 100) return null;
     return { values, lock: params.get('lock') === 'spend' ? 'spend' : 'margin' };
   }
-  root.CMRoasGuard = Object.freeze({ guard, receiptId, shareQuery, parseShare });
+  root.CMRoasGuard = Object.freeze({ guard, receiptId, shareQuery, parseShare, limitDigits });
   const doc = root.document;
   if (!doc || doc.body?.dataset?.model !== 'return-on-ad-spend-calculator') return;
   const $ = (id) => doc.getElementById(id);
@@ -200,7 +213,11 @@
     return shown + '%';
   }
   function headline(values, result) {
-    const buffer = bufferText(result.safety);
+    const buffer = bufferText(
+      result.breakEven > 0 && result.roas !== null
+        ? (result.roas / result.breakEven - 1) * 100
+        : result.safety,
+    );
     const margin = num(values.m, 2, 0);
     if (result.breakEven === null || result.roas === null || buffer === null)
       return text(
@@ -269,20 +286,23 @@
     }
     const values = detail.values;
     const result = guard(values);
-    const line = headline(values, result);
+    const shown = {
+      breakEven: result.breakEven === null ? null : limitDigits(result.breakEven, 2, 'up'),
+      maxSpend: limitDigits(result.maxSpend, 2, 'down'),
+      minMargin: result.minMargin === null ? null : limitDigits(result.minMargin, 2, 'up'),
+      minRevenue: result.minRevenue === null ? null : limitDigits(result.minRevenue, 2, 'up'),
+    };
+    const line = headline(values, { ...result, breakEven: shown.breakEven });
     const spendLine =
       lock === 'spend'
         ? text(
             'At this ad spend, keep margin ≥ {margin}, or raise attributed revenue to ≥ {revenue}.|按这笔广告支出，毛利率需 ≥ {margin}，或把归因收入提高到 ≥ {revenue}。',
           )
-            .replace(
-              '{margin}',
-              result.minMargin === null ? '—' : num(result.minMargin, 2, 0) + '%',
-            )
-            .replace('{revenue}', result.minRevenue === null ? '—' : num(result.minRevenue, 2, 0))
+            .replace('{margin}', shown.minMargin === null ? '—' : num(shown.minMargin, 2) + '%')
+            .replace('{revenue}', shown.minRevenue === null ? '—' : num(shown.minRevenue, 2))
         : text(
             'At this margin, keep ad spend ≤ {spend}.|按这个毛利率，广告支出需 ≤ {spend}。',
-          ).replace('{spend}', num(result.maxSpend, 2, 0));
+          ).replace('{spend}', shown.maxSpend === null ? '—' : num(shown.maxSpend, 2));
     $('roas-guidance').textContent = line;
     $('roas-lever').textContent = spendLine;
     $('roas-receipt-lead').textContent = line;
@@ -299,7 +319,7 @@
         text('Loss zone|亏损区'),
         text('Break-even ROAS|保本 ROAS') +
           ' ' +
-          (result.breakEven === null ? '—' : num(result.breakEven, 2) + '×'),
+          (shown.breakEven === null ? '—' : num(shown.breakEven, 2) + '×'),
         text('Current ROAS|当前 ROAS') +
           ' ' +
           (result.roas === null ? '—' : num(result.roas, 2) + '×'),
@@ -311,14 +331,17 @@
       }),
     );
     fill('roas-metrics', [
-      [text('Max tolerable ad spend|可承受的最高广告支出'), num(result.maxSpend, 2, 0)],
+      [
+        text('Max tolerable ad spend|可承受的最高广告支出'),
+        shown.maxSpend === null ? '—' : num(shown.maxSpend, 2),
+      ],
       [
         text('Minimum margin at this spend|这笔支出所需的最低毛利率'),
-        result.minMargin === null ? '—' : num(result.minMargin, 2, 0) + '%',
+        shown.minMargin === null ? '—' : num(shown.minMargin, 2) + '%',
       ],
       [
         text('Minimum revenue at this margin|这个毛利率所需的最低收入'),
-        result.minRevenue === null ? '—' : num(result.minRevenue, 2, 0),
+        shown.minRevenue === null ? '—' : num(shown.minRevenue, 2),
       ],
     ]);
     fill(
@@ -386,5 +409,8 @@
       );
     }
   }
-  doc.addEventListener('cm:model-updated', (event) => draw(event.detail));
+  doc.addEventListener('cm:model-updated', (event) => {
+    if (!event.detail || typeof event.detail !== 'object') return;
+    draw(event.detail);
+  });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

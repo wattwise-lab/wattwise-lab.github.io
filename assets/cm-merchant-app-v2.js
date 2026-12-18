@@ -502,13 +502,26 @@
   function guardSentence(g) {
     if (!g || g.ordersMissing) return t('noOrdersGuard');
     const ad = g.maxAdDisplay === null ? null : money(g.maxAdDisplay, true);
-    const price = g.minPrice === null ? null : money(g.minPrice);
+    const price = g.priceBound === null ? null : money(g.priceBound);
     const be = g.breakEvenDisplay === null ? null : money(g.breakEvenDisplay, true);
+    const ceiling = g.priceBoundKind === 'max';
     const parts = [t(g.losing ? 'lossLead' : g.meetsTarget ? 'onTarget' : 'belowLead')];
     if (g.losing && be) parts.push(t('lossBreak', { be }));
-    if (ad && price)
-      parts.push(t(g.meetsTarget && !g.losing ? 'safeAdvice' : 'pairAdvice', { ad, price }));
-    else if (price) parts.push(t('noAdRoom', { price }));
+    if (g.priceBoundKind === 'flat') parts.push(t('priceFlat'));
+    else if (ad && price)
+      parts.push(
+        t(
+          g.meetsTarget && !g.losing
+            ? ceiling
+              ? 'safeAdviceMax'
+              : 'safeAdvice'
+            : ceiling
+              ? 'pairAdviceMax'
+              : 'pairAdvice',
+          { ad, price },
+        ),
+      );
+    else if (price) parts.push(t(ceiling ? 'noAdRoomMax' : 'noAdRoom', { price }));
     else parts.push(t('noPriceRoom'));
     return parts.join(' ');
   }
@@ -541,9 +554,16 @@
     $('guardrail-bar').hidden = !showBar;
     if (showBar) {
       const priceAxis = guardLock === 'ad';
+      const lowIsSafe = !priceAxis || g.priceBoundKind === 'max' || g.priceBoundKind === 'flat';
       const current = priceAxis ? active().price : active().adCost;
-      const line = priceAxis ? g.minPrice : g.maxAd;
-      const feasible = priceAxis ? line !== null : line !== null && line >= 0;
+      const line = priceAxis
+        ? g.priceBoundKind === 'flat'
+          ? M.FIELDS.price[1]
+          : g.priceBound
+        : g.maxAd;
+      const feasible = priceAxis
+        ? g.priceBoundKind === 'min' || g.priceBoundKind === 'max' || g.priceBoundKind === 'flat'
+        : line !== null && line >= 0;
       const top = Math.max(current, feasible ? line : 0, 1) * 1.15;
       const currentPct = Math.min(100, (Math.max(current, 0) / top) * 100);
       const linePct = feasible
@@ -552,26 +572,34 @@
           ? 100
           : 0;
       const track = $('guardrail-track');
-      track.dataset.axis = priceAxis ? 'price' : 'ad';
+      track.dataset.axis = lowIsSafe ? 'ad' : 'price';
       track.setAttribute('role', 'img');
       track.setAttribute(
         'aria-label',
-        t(priceAxis ? 'barLabelAd' : 'barLabelPrice') + ' ' + sentence,
+        t(
+          !priceAxis
+            ? 'barLabelPrice'
+            : g.priceBoundKind === 'max'
+              ? 'barLabelPriceMax'
+              : 'barLabelAd',
+        ) +
+          ' ' +
+          sentence,
       );
       $('guardrail-left').style.width = linePct + '%';
       $('guardrail-mark').style.left = currentPct + '%';
       const lineText = priceAxis
-        ? g.minPrice === null
-          ? t('notAvailable')
-          : money(g.minPrice)
+        ? g.priceBound === null
+          ? t(g.priceBoundKind === 'flat' ? 'priceFlatShort' : 'notAvailable')
+          : (g.priceBoundKind === 'max' ? '≤ ' : '≥ ') + money(g.priceBound)
         : g.maxAdDisplay === null
           ? t('noAd')
-          : money(g.maxAdDisplay, true);
+          : '≤ ' + money(g.maxAdDisplay, true);
       $('guardrail-legend').replaceChildren(
-        legendItem(t(priceAxis ? 'zoneLow' : 'zoneSafe'), ''),
+        legendItem(t(lowIsSafe ? 'zoneSafe' : 'zoneLow'), ''),
         legendItem(t('redLineLabel'), lineText),
         legendItem(t('markCurrent'), priceAxis ? money(current) : money(current, true)),
-        legendItem(t(priceAxis ? 'zoneSafe' : 'zoneHot'), ''),
+        legendItem(t(lowIsSafe ? 'zoneHot' : 'zoneSafe'), ''),
       );
     }
     if (g && g.ok) {
@@ -585,8 +613,12 @@
           guardLock === 'ad'
             ? t('priceRed') +
               ' ' +
-              (point.minPrice === null ? t('notAvailable') : money(point.minPrice))
-            : t('adRed') + ' ' + (point.maxAd === null ? t('noAd') : money(point.maxAd, true));
+              (point.priceBound === null
+                ? t(point.priceBoundKind === 'flat' ? 'priceFlatShort' : 'notAvailable')
+                : (point.priceBoundKind === 'max' ? '≤ ' : '≥ ') + money(point.priceBound))
+            : t('adRed') +
+              ' ' +
+              (point.maxAd === null ? t('noAd') : '≤ ' + money(point.maxAd, true));
         return [
           label + ' · ' + shown,
           money(point.monthlyProfit) +
@@ -611,7 +643,8 @@
         lock: guardLock,
         inputs: Object.fromEntries(Object.keys(M.FIELDS).map((key) => [key, active()[key]])),
         maxAd: g.maxAd,
-        minPrice: g.minPrice,
+        priceBoundKind: g.priceBoundKind,
+        priceBound: g.priceBound,
         breakEvenAd: g.breakEvenAd,
         monthlyProfit: g.monthlyProfit,
       });
@@ -620,7 +653,12 @@
         [t('receiptTime'), iso],
         [t(guardLock === 'ad' ? 'heldAd' : 'heldPrice'), state.currency],
         [t('adRed'), g.maxAdDisplay === null ? t('noAd') : money(g.maxAdDisplay, true)],
-        [t('priceRed'), g.minPrice === null ? t('notAvailable') : money(g.minPrice)],
+        [
+          t('priceRed'),
+          g.priceBound === null
+            ? t(g.priceBoundKind === 'flat' ? 'priceFlatShort' : 'notAvailable')
+            : (g.priceBoundKind === 'max' ? '≤ ' : '≥ ') + money(g.priceBound),
+        ],
         [t('breakRed'), g.breakEvenDisplay === null ? t('noAd') : money(g.breakEvenDisplay, true)],
         [t('monthly'), money(g.monthlyProfit)],
       ]);
@@ -640,7 +678,11 @@
         t('fixedCost') + ': ' + money(active().fixedCost),
         t('monthlyOrders') + ': ' + num(active().monthlyOrders),
         t('adRed') + ': ' + (g.maxAdDisplay === null ? t('noAd') : money(g.maxAdDisplay, true)),
-        t('priceRed') + ': ' + (g.minPrice === null ? t('notAvailable') : money(g.minPrice)),
+        t('priceRed') +
+          ': ' +
+          (g.priceBound === null
+            ? t(g.priceBoundKind === 'flat' ? 'priceFlatShort' : 'notAvailable')
+            : (g.priceBoundKind === 'max' ? '≤ ' : '≥ ') + money(g.priceBound)),
         sentence,
         receiptLink,
       ].join('\n');

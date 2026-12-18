@@ -74,6 +74,19 @@ assert.equal(parsed.currency, 'USD');
 for (const key of Object.keys(M.FIELDS)) assert.equal(parsed.inputs[key], M.DEFAULTS[key], key);
 assert.equal(M.parseShare('?currency=USD'), null);
 assert.equal(M.parseShare('?share=1&price=nope'), null);
+const heavyFixed = M.guardrail({ ...M.DEFAULTS, fixedCost: 4000 }, 'USD');
+assert.equal(heavyFixed.losing, true);
+near(heavyFixed.monthlyProfit, -650);
+const inverse = { ...M.DEFAULTS, refundRate: 100, refundShipping: 0, shippingCharged: 100 };
+const ceiling = M.guardrail(inverse, 'USD');
+assert.equal(ceiling.priceBoundKind, 'max');
+assert.ok(ceiling.priceBound !== null && ceiling.priceBound < 2000);
+assert.equal(M.calculate({ ...inverse, price: ceiling.priceBound }).adHeadroom >= -1e-9, true);
+assert.ok(M.calculate({ ...inverse, price: 2000 }).monthlyProfit < 0);
+assert.equal(R.limitDigits(33.334, 2, 'up'), 33.34);
+assert.equal(R.limitDigits(33.33, 2, 'up'), 33.33);
+assert.equal(R.limitDigits(3800.009, 2, 'down'), 3800);
+assert.equal(R.limitDigits(100 / 38, 2, 'up'), 2.64);
 
 const sample = R.guard({ r: 10000, s: 10000 / 3.1, m: 38 });
 near(sample.roas, 3.1);
@@ -132,6 +145,36 @@ assert.equal(roasParsed.values.s, 2000);
 assert.equal(roasParsed.values.m, 40);
 assert.equal(roasParsed.lock, 'margin');
 assert.equal(R.parseShare('?revenue=1'), null);
+
+const copyRoot = new URL('assets/merchant-i18n/', root);
+const dictionaries = {};
+for (const name of await fs.readdir(copyRoot)) {
+  if (!name.endsWith('.js')) continue;
+  const context = { window: {} };
+  vm.runInNewContext(await fs.readFile(new URL(name, copyRoot), 'utf8'), context);
+  Object.assign(dictionaries, context.window.CMMerchantCopy);
+}
+const englishKeys = Object.keys(dictionaries.en).sort().join('\n');
+assert.equal(Object.keys(dictionaries).length, 20);
+for (const [lang, copy] of Object.entries(dictionaries)) {
+  assert.equal(Object.keys(copy).sort().join('\n'), englishKeys, lang + ' merchant copy keys');
+  for (const key of Object.keys(dictionaries.en)) {
+    if (Array.isArray(dictionaries.en[key])) {
+      assert.equal(Array.isArray(copy[key]), true, lang + ' ' + key);
+      assert.equal(copy[key].length, dictionaries.en[key].length, lang + ' ' + key);
+      continue;
+    }
+    assert.equal(
+      typeof copy[key] === 'string' && copy[key].trim().length > 0,
+      true,
+      lang + ' ' + key,
+    );
+    for (const token of ['{ad}', '{price}', '{be}', '{n}', '{lo}', '{hi}', '{name}']) {
+      if (String(dictionaries.en[key]).includes(token))
+        assert.ok(String(copy[key]).includes(token), lang + ' ' + key + ' ' + token);
+    }
+  }
+}
 
 console.log(
   'Guardrail math PASS: merchant red lines, ±10% band, ROAS 2.63/3.10 buffer, receipt IDs.',

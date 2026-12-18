@@ -229,14 +229,50 @@
     const [lo, hi] = FIELDS[field];
     return Math.min(hi, Math.max(lo, value));
   }
+  function meetsTargetAt(x, price) {
+    const result = calculate({ ...x, price });
+    return Boolean(result.ok && result.adHeadroom !== null && result.adHeadroom >= -1e-9);
+  }
+  /** Positive slope: the lowest list price that still hits the target.
+   * Negative slope: a higher price reduces contribution, so the bound is a ceiling.
+   * A zero slope means price does not move contribution. */
+  function priceBound(x, currency = 'USD') {
+    const probe = calculate(x);
+    const code = CURRENCIES.includes(currency) ? currency : 'USD';
+    if (!probe.ok || probe.allocated === null) return { kind: null, value: null };
+    const atZero = raw({ ...x, price: 0 }).beforeAd;
+    const slope = probe.slope;
+    const need = x.adCost + probe.allocated + x.unitGoal;
+    if (!(slope > 0) && !(slope < 0))
+      return atZero >= need ? { kind: 'flat', value: null } : { kind: null, value: null };
+    if (slope > 0) {
+      const value = actionablePrice(x, code);
+      return { kind: value === null ? null : 'min', value };
+    }
+    if (atZero < need || !meetsTargetAt(x, 0)) return { kind: null, value: null };
+    if (meetsTargetAt(x, FIELDS.price[1])) return { kind: 'max', value: FIELDS.price[1] };
+    let lo = 0;
+    let hi = FIELDS.price[1];
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (meetsTargetAt(x, mid)) lo = mid;
+      else hi = mid;
+    }
+    const step = 10 ** -minorDigits(code);
+    let max = floorMoney(lo, code);
+    if (max === null) return { kind: null, value: null };
+    while (max >= 0 && !meetsTargetAt(x, max)) max = Math.round((max - step) * 1e8) / 1e8;
+    if (max < 0 || !meetsTargetAt(x, max)) return { kind: null, value: null };
+    return { kind: 'max', value: max };
+  }
   /** Target profit, fixed costs and unit costs stay fixed.
    * Selling price and ad cost are the adjustable pair.
-   * maxAd is the highest ad cost that still hits the per-order profit target.
-   * minPrice is the lowest list price that still hits that target at the current ad cost. */
+   * maxAd is the highest ad cost that still hits the per-order profit target. */
   function guardrail(x, currency = 'USD') {
     const base = calculate(x);
     if (!base.ok) return { ok: false, errors: base.errors };
     const code = CURRENCIES.includes(currency) ? currency : 'USD';
+    const boundOf = (inputs) => priceBound(inputs, code);
     const point = (field, factor) => {
       let value = x[field] * factor;
       if (field === 'refundRate') value = Math.min(100, Math.max(0, value));
@@ -244,27 +280,32 @@
       const next = { ...x, [field]: value };
       const result = calculate(next);
       const cap = result.ok ? result.targetAd : null;
+      const bound = result.ok ? boundOf(next) : { kind: null, value: null };
       return {
         input: value,
         monthlyProfit: result.ok ? result.monthlyProfit : null,
         maxAd: cap !== null && cap >= 0 ? floorMoney(cap, code) : null,
-        minPrice: result.ok ? actionablePrice(next, code) : null,
+        priceBoundKind: bound.kind,
+        priceBound: bound.value,
         meetsTarget: Boolean(result.ok && result.adHeadroom !== null && result.adHeadroom >= -1e-9),
       };
     };
     const band = (field) => ({ down: point(field, 0.9), up: point(field, 1.1) });
+    const bound = boundOf(x);
     return {
       ok: true,
       maxAd: base.targetAd,
       maxAdDisplay:
         base.targetAd !== null && base.targetAd >= 0 ? floorMoney(base.targetAd, code) : null,
-      minPrice: actionablePrice(x, code),
+      minPrice: bound.kind === 'min' ? bound.value : null,
+      priceBoundKind: bound.kind,
+      priceBound: bound.value,
       breakEvenAd: base.breakEvenAd,
       breakEvenDisplay:
         base.breakEvenAd !== null && base.breakEvenAd >= 0
           ? floorMoney(base.breakEvenAd, code)
           : null,
-      losing: base.monthlyOrders > 0 ? base.monthlyProfit < -1e-9 : base.afterAd < -1e-9,
+      losing: x.monthlyOrders > 0 ? base.monthlyProfit < -1e-9 : base.afterAd < -1e-9,
       meetsTarget: base.adHeadroom !== null && base.adHeadroom >= -1e-9,
       monthlyProfit: base.monthlyProfit,
       ordersMissing: !(base.allocated !== null),
@@ -418,6 +459,7 @@
     minorDigits,
     floorMoney,
     actionablePrice,
+    priceBound,
     sensitivity,
     guardrail,
     receiptId,
