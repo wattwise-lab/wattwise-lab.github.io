@@ -489,9 +489,30 @@
     actions.append(copySummary, copyLink);
     receipt.append(receiptTitle, receiptLead, receiptMeta, actions, note);
     panel.append(title, intro, group, guidance, bar, bandTitle, bandNote, band, receipt);
-    $('scenario-form').before(panel);
+    $('scenario-form').after(panel);
     copySummary.addEventListener('click', () => copyReceipt('summary'));
     copyLink.addEventListener('click', () => copyReceipt('link'));
+  }
+  function localStamp(date) {
+    const locale = lang === 'pcm' ? 'en-NG' : lang || 'en';
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  }
+  function receiptChip(text, kind) {
+    const chip = node('span', undefined, 'receipt-chip');
+    chip.dataset.kind = kind;
+    if (kind === 'id' && text.startsWith('cmr-')) {
+      chip.append(
+        node('span', 'cmr-', 'receipt-chip__prefix'),
+        node('span', text.slice(4), 'receipt-chip__token'),
+      );
+    } else chip.textContent = text;
+    return chip;
   }
   function legendItem(label, value) {
     const item = node('span');
@@ -637,7 +658,7 @@
         side('price', 'up', g.sensitivity.price.up),
       ]);
       const when = new Date();
-      const iso = when.toISOString();
+      const stamp = localStamp(when);
       const id = M.receiptId('merchant-profit-planner', {
         currency: state.currency,
         lock: guardLock,
@@ -650,7 +671,7 @@
       });
       rows('guardrail-receipt-meta', [
         [t('receiptId'), id],
-        [t('receiptTime'), iso],
+        [t('receiptTime'), stamp],
         [t(guardLock === 'ad' ? 'heldAd' : 'heldPrice'), state.currency],
         [t('adRed'), g.maxAdDisplay === null ? t('noAd') : money(g.maxAdDisplay, true)],
         [
@@ -662,6 +683,11 @@
         [t('breakRed'), g.breakEvenDisplay === null ? t('noAd') : money(g.breakEvenDisplay, true)],
         [t('monthly'), money(g.monthlyProfit)],
       ]);
+      const meta = $('guardrail-receipt-meta');
+      const idCell = meta.querySelector('dd');
+      const timeCell = meta.querySelectorAll('dd')[1];
+      if (idCell) idCell.replaceChildren(receiptChip(id, 'id'));
+      if (timeCell) timeCell.replaceChildren(receiptChip(stamp, 'time'));
       const url = new URL(location.href);
       url.hash = '';
       url.search = M.shareParams(active(), guardLock, state.currency);
@@ -669,7 +695,7 @@
       receiptSummary = [
         t('receiptTitle'),
         t('receiptId') + ': ' + id,
-        t('receiptTime') + ': ' + iso,
+        t('receiptTime') + ': ' + stamp,
         t(guardLock === 'ad' ? 'heldAd' : 'heldPrice'),
         t('currency') + ': ' + state.currency,
         t('price') + ': ' + money(active().price),

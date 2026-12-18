@@ -191,6 +191,18 @@
     copySummary.addEventListener('click', () => copy('summary'));
     copyLink.addEventListener('click', () => copy('link'));
   }
+  function receiptChip(text, kind) {
+    const chip = el('span', 'receipt-chip');
+    chip.dataset.kind = kind;
+    if (kind === 'id' && text.startsWith('cmr-')) {
+      const prefix = el('span', 'receipt-chip__prefix');
+      const token = el('span', 'receipt-chip__token');
+      prefix.textContent = 'cmr-';
+      token.textContent = text.slice(4);
+      chip.append(prefix, token);
+    } else chip.textContent = text;
+    return chip;
+  }
   function row(label, value) {
     const box = el('div');
     const dt = el('dt');
@@ -353,7 +365,13 @@
           : num(point.breakEven, 2) + '×',
       ]),
     );
-    const iso = new Date().toISOString();
+    const stamp = new Intl.DateTimeFormat(I().formatLocale || I().language || 'en', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
     const id = receiptId('return-on-ad-spend-calculator', {
       lock,
       revenue: values.r,
@@ -366,12 +384,15 @@
     });
     fill('roas-receipt-meta', [
       [text('Receipt ID|回执编号'), id],
-      [text('Calculated|计算时间'), iso],
+      [text('Calculated|计算时间'), stamp],
       [
         text('Held lever|锁定项'),
         lock === 'spend' ? text('Ad spend|广告支出') : text('Margin|毛利率'),
       ],
     ]);
+    const metaCells = $('roas-receipt-meta').querySelectorAll('dd');
+    if (metaCells[0]) metaCells[0].replaceChildren(receiptChip(id, 'id'));
+    if (metaCells[1]) metaCells[1].replaceChildren(receiptChip(stamp, 'time'));
     const url = new URL(root.location.href);
     url.hash = '';
     url.search = shareQuery(values, lock);
@@ -379,7 +400,7 @@
     summary = [
       text('Ad Guardrail Receipt|广告护栏回执'),
       text('Receipt ID|回执编号') + ': ' + id,
-      text('Calculated|计算时间') + ': ' + iso,
+      text('Calculated|计算时间') + ': ' + stamp,
       text('Attributed revenue|归因收入') + ': ' + num(values.r, 2, 0),
       text('Ad spend|广告支出') + ': ' + num(values.s, 2, 0),
       text('Pre-ad contribution margin (%)|广告前贡献利润率（%）') + ': ' + num(values.m, 2, 0),

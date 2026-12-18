@@ -214,8 +214,9 @@ export async function secureMarkup(root, files) {
     const aiPage = /(?:^|\/)ai\.html$/.test(file);
     const scriptHashes = [...new Set(hashes)].join(' ');
     // strict-dynamic ignores host allowlists in script-src. script-src-elem has no
-    // strict-dynamic, so the Cloudflare beacon host is honored for script elements
-    // while hashed and same-origin scripts stay allowed.
+    // strict-dynamic and no 'self', so only these hashed scripts and the Cloudflare
+    // beacon host can run as script elements. An unhashed same-origin injector such
+    // as /assets/tool-desk.js stays blocked.
     const insights = 'https://static.cloudflareinsights.com';
     const csp =
       "default-src 'self'; script-src " +
@@ -224,7 +225,7 @@ export async function secureMarkup(root, files) {
       insights +
       '; script-src-elem ' +
       scriptHashes +
-      " 'self' " +
+      ' ' +
       insights +
       "; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
       (aiPage ? 'https://calcmintly-ai.pages.dev ' : '') +
