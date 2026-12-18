@@ -212,11 +212,24 @@ export async function secureMarkup(root, files) {
       .filter((_, e) => $(e).attr('http-equiv').toLowerCase() === 'content-security-policy')
       .remove();
     const aiPage = /(?:^|\/)ai\.html$/.test(file);
+    const scriptHashes = [...new Set(hashes)].join(' ');
+    // strict-dynamic ignores host allowlists in script-src. script-src-elem has no
+    // strict-dynamic, so the Cloudflare beacon host is honored for script elements
+    // while hashed and same-origin scripts stay allowed.
+    const insights = 'https://static.cloudflareinsights.com';
     const csp =
       "default-src 'self'; script-src " +
-      [...new Set(hashes)].join(' ') +
-      " 'strict-dynamic' 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
-      (aiPage ? 'https://calcmintly-ai.pages.dev' : "'none'") +
+      scriptHashes +
+      " 'strict-dynamic' 'self' " +
+      insights +
+      '; script-src-elem ' +
+      scriptHashes +
+      " 'self' " +
+      insights +
+      "; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
+      (aiPage ? 'https://calcmintly-ai.pages.dev ' : '') +
+      'https://cloudflareinsights.com ' +
+      insights +
       "; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'";
     $('head meta[charset]').after(
       '<meta data-cm-csp http-equiv="Content-Security-Policy" content="' +

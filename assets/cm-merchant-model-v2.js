@@ -225,6 +225,103 @@
     };
   }
   /** Price and order-volume grid. No implied conversion-rate response to price. */
+  function clampField(field, value) {
+    const [lo, hi] = FIELDS[field];
+    return Math.min(hi, Math.max(lo, value));
+  }
+  /** Target profit, fixed costs and unit costs stay fixed.
+   * Selling price and ad cost are the adjustable pair.
+   * maxAd is the highest ad cost that still hits the per-order profit target.
+   * minPrice is the lowest list price that still hits that target at the current ad cost. */
+  function guardrail(x, currency = 'USD') {
+    const base = calculate(x);
+    if (!base.ok) return { ok: false, errors: base.errors };
+    const code = CURRENCIES.includes(currency) ? currency : 'USD';
+    const point = (field, factor) => {
+      let value = x[field] * factor;
+      if (field === 'refundRate') value = Math.min(100, Math.max(0, value));
+      else value = clampField(field, value);
+      const next = { ...x, [field]: value };
+      const result = calculate(next);
+      const cap = result.ok ? result.targetAd : null;
+      return {
+        input: value,
+        monthlyProfit: result.ok ? result.monthlyProfit : null,
+        maxAd: cap !== null && cap >= 0 ? floorMoney(cap, code) : null,
+        minPrice: result.ok ? actionablePrice(next, code) : null,
+        meetsTarget: Boolean(result.ok && result.adHeadroom !== null && result.adHeadroom >= -1e-9),
+      };
+    };
+    const band = (field) => ({ down: point(field, 0.9), up: point(field, 1.1) });
+    return {
+      ok: true,
+      maxAd: base.targetAd,
+      maxAdDisplay:
+        base.targetAd !== null && base.targetAd >= 0 ? floorMoney(base.targetAd, code) : null,
+      minPrice: actionablePrice(x, code),
+      breakEvenAd: base.breakEvenAd,
+      breakEvenDisplay:
+        base.breakEvenAd !== null && base.breakEvenAd >= 0
+          ? floorMoney(base.breakEvenAd, code)
+          : null,
+      losing: base.monthlyOrders > 0 ? base.monthlyProfit < -1e-9 : base.afterAd < -1e-9,
+      meetsTarget: base.adHeadroom !== null && base.adHeadroom >= -1e-9,
+      monthlyProfit: base.monthlyProfit,
+      ordersMissing: !(base.allocated !== null),
+      sensitivity: { adCost: band('adCost'), refundRate: band('refundRate'), price: band('price') },
+    };
+  }
+  function stableValue(value) {
+    if (Array.isArray(value)) return value.map(stableValue);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(
+        Object.keys(value)
+          .sort()
+          .map((key) => [key, stableValue(value[key])]),
+      );
+    if (typeof value === 'number')
+      return Number.isFinite(value) ? Math.round(value * 1e8) / 1e8 : null;
+    return value ?? null;
+  }
+  /** Fingerprint of the canonical inputs and red lines. The clock is not included. */
+  function receiptId(tool, body) {
+    const text = JSON.stringify(stableValue({ tool, body }));
+    let hash = 0xcbf29ce484222325n;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= BigInt(text.charCodeAt(i));
+      hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+    }
+    return 'cmr-' + hash.toString(16).padStart(16, '0');
+  }
+  function shareParams(inputs, lock, currency) {
+    const params = new URLSearchParams();
+    params.set('share', '1');
+    params.set('lock', lock === 'ad' ? 'ad' : 'price');
+    if (CURRENCIES.includes(currency)) params.set('currency', currency);
+    for (const key of Object.keys(FIELDS)) params.set(key, String(inputs[key]));
+    return params.toString();
+  }
+  function parseShare(search) {
+    let params;
+    try {
+      params = new URLSearchParams(typeof search === 'string' ? search : '');
+    } catch {
+      return null;
+    }
+    if (params.get('share') !== '1') return null;
+    const inputs = {};
+    for (const key of Object.keys(FIELDS)) {
+      const raw = params.get(key);
+      if (raw === null || raw.trim() === '') return null;
+      inputs[key] = Number(raw);
+    }
+    if (validate(inputs).length) return null;
+    return {
+      inputs,
+      lock: params.get('lock') === 'ad' ? 'ad' : 'price',
+      currency: CURRENCIES.includes(params.get('currency')) ? params.get('currency') : null,
+    };
+  }
   function scenarioGrid(x) {
     if (validate(x).length) return [];
     const prices = [0.9, 1, 1.1].map((f) => x.price * f);
@@ -322,6 +419,10 @@
     floorMoney,
     actionablePrice,
     sensitivity,
+    guardrail,
+    receiptId,
+    shareParams,
+    parseShare,
     matchScenario,
     scenarioGrid,
     validDate,

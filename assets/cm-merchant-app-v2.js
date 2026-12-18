@@ -19,7 +19,7 @@
   const t = (key, vars = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll('{' + k + '}', String(v)),
-      COPY[lang][key] ?? key,
+      COPY[lang][key] ?? COPY.en[key] ?? key,
     );
   const node = (tag, text, className) => {
     const n = document.createElement(tag);
@@ -64,6 +64,15 @@
   state.currency =
     window.CMPreferences?.initialChoice('merchant-profit-planner', 'currency') ||
     preferences.currency;
+  let guardLock = 'price';
+  let receiptSummary = '';
+  let receiptLink = '';
+  const sharedPlan = M.parseShare(location.search);
+  if (sharedPlan) {
+    Object.assign(state.scenarios[state.active], sharedPlan.inputs);
+    guardLock = sharedPlan.lock;
+    if (sharedPlan.currency) state.currency = sharedPlan.currency;
+  }
   let autoNames = [0, 1, 2],
     autoSources = [true, true, true];
   const active = () => state.scenarios[state.active];
@@ -329,6 +338,7 @@
       $('ad-status').className = 'status-note bad';
       $('apply-price').disabled = true;
       $('cap-detail').textContent = t('capNote');
+      renderGuardrail(null);
       comparison();
       return;
     }
@@ -408,7 +418,258 @@
       [t('adCost'), money(-x.adCost)],
       [t('afterAdRow'), money(r.afterAd)],
     ]);
+    renderGuardrail(r);
     comparison();
+  }
+  function ensureGuardrail() {
+    if ($('guardrail-panel')) return;
+    const panel = node('section', undefined, 'panel'),
+      title = node('h2'),
+      intro = node('p', undefined, 'detail-note'),
+      group = node('div', undefined, 'lock-toggle'),
+      guidance = node('p', undefined, 'status-note'),
+      bar = node('div', undefined, 'redline'),
+      track = node('div', undefined, 'redline-track'),
+      left = node('div', undefined, 'redline-left'),
+      right = node('div', undefined, 'redline-right'),
+      mark = node('span', undefined, 'redline-mark'),
+      legend = node('div', undefined, 'redline-legend'),
+      bandTitle = node('h3'),
+      bandNote = node('p', undefined, 'detail-note'),
+      band = node('dl', undefined, 'rows'),
+      receipt = node('div', undefined, 'reverse-card receipt-card'),
+      receiptTitle = node('h3'),
+      receiptLead = node('p', undefined, 'receipt-lead'),
+      receiptMeta = node('dl', undefined, 'rows'),
+      actions = node('div', undefined, 'actions'),
+      copySummary = node('button', undefined, 'primary'),
+      copyLink = node('button'),
+      note = node('p', undefined, 'micro');
+    panel.id = 'guardrail-panel';
+    title.id = 'guardrail-title';
+    intro.id = 'guardrail-intro';
+    group.id = 'guardrail-locks';
+    group.setAttribute('role', 'group');
+    guidance.id = 'guardrail-guidance';
+    guidance.setAttribute('role', 'status');
+    bar.id = 'guardrail-bar';
+    track.id = 'guardrail-track';
+    left.id = 'guardrail-left';
+    right.id = 'guardrail-right';
+    mark.id = 'guardrail-mark';
+    legend.id = 'guardrail-legend';
+    bandTitle.id = 'guardrail-band-title';
+    bandNote.id = 'guardrail-band-note';
+    band.id = 'guardrail-band';
+    receipt.id = 'guardrail-receipt';
+    receiptTitle.id = 'guardrail-receipt-title';
+    receiptLead.id = 'guardrail-receipt-lead';
+    receiptMeta.id = 'guardrail-receipt-meta';
+    copySummary.type = 'button';
+    copySummary.id = 'guardrail-copy-summary';
+    copyLink.type = 'button';
+    copyLink.id = 'guardrail-copy-link';
+    note.id = 'guardrail-receipt-note';
+    for (const [id, lock] of [
+      ['lock-price', 'price'],
+      ['lock-ad', 'ad'],
+    ]) {
+      const button = node('button');
+      button.type = 'button';
+      button.id = id;
+      button.dataset.lock = lock;
+      button.addEventListener('click', () => {
+        guardLock = lock;
+        update();
+      });
+      group.append(button);
+    }
+    track.append(left, right);
+    bar.append(track, mark, legend);
+    actions.append(copySummary, copyLink);
+    receipt.append(receiptTitle, receiptLead, receiptMeta, actions, note);
+    panel.append(title, intro, group, guidance, bar, bandTitle, bandNote, band, receipt);
+    $('scenario-form').before(panel);
+    copySummary.addEventListener('click', () => copyReceipt('summary'));
+    copyLink.addEventListener('click', () => copyReceipt('link'));
+  }
+  function legendItem(label, value) {
+    const item = node('span');
+    item.append(node('small', label));
+    if (value) item.append(node('b', value));
+    return item;
+  }
+  function guardSentence(g) {
+    if (!g || g.ordersMissing) return t('noOrdersGuard');
+    const ad = g.maxAdDisplay === null ? null : money(g.maxAdDisplay, true);
+    const price = g.minPrice === null ? null : money(g.minPrice);
+    const be = g.breakEvenDisplay === null ? null : money(g.breakEvenDisplay, true);
+    const parts = [t(g.losing ? 'lossLead' : g.meetsTarget ? 'onTarget' : 'belowLead')];
+    if (g.losing && be) parts.push(t('lossBreak', { be }));
+    if (ad && price)
+      parts.push(t(g.meetsTarget && !g.losing ? 'safeAdvice' : 'pairAdvice', { ad, price }));
+    else if (price) parts.push(t('noAdRoom', { price }));
+    else parts.push(t('noPriceRoom'));
+    return parts.join(' ');
+  }
+  function renderGuardrail(result) {
+    ensureGuardrail();
+    const priceField = $('input-price')?.closest('.field');
+    const adField = $('input-adCost')?.closest('.field');
+    if (priceField) priceField.classList.toggle('held', guardLock !== 'ad');
+    if (adField) adField.classList.toggle('held', guardLock === 'ad');
+    $('guardrail-title').textContent = t('guardTitle');
+    $('guardrail-intro').textContent = t('guardIntro');
+    $('guardrail-locks').setAttribute('aria-label', t('lockGroup'));
+    $('lock-price').textContent = t('lockPrice');
+    $('lock-ad').textContent = t('lockAd');
+    $('lock-price').setAttribute('aria-pressed', String(guardLock !== 'ad'));
+    $('lock-ad').setAttribute('aria-pressed', String(guardLock === 'ad'));
+    $('guardrail-band-title').textContent = t('bandTitle');
+    $('guardrail-band-note').textContent = t('bandNote');
+    $('guardrail-receipt-title').textContent = t('receiptTitle');
+    $('guardrail-receipt-note').textContent = t('receiptNote');
+    $('guardrail-copy-summary').textContent = t('copySummary');
+    $('guardrail-copy-link').textContent = t('copyLink');
+    const g = result && result.ok ? M.guardrail(active(), state.currency) : null;
+    const sentence = g && g.ok ? guardSentence(g) : t('review');
+    $('guardrail-guidance').textContent = sentence;
+    $('guardrail-guidance').className =
+      'status-note' + (g && g.ok && g.meetsTarget && !g.losing ? '' : ' bad');
+    $('guardrail-receipt-lead').textContent = sentence;
+    const showBar = Boolean(g && g.ok && !g.ordersMissing);
+    $('guardrail-bar').hidden = !showBar;
+    if (showBar) {
+      const priceAxis = guardLock === 'ad';
+      const current = priceAxis ? active().price : active().adCost;
+      const line = priceAxis ? g.minPrice : g.maxAd;
+      const feasible = priceAxis ? line !== null : line !== null && line >= 0;
+      const top = Math.max(current, feasible ? line : 0, 1) * 1.15;
+      const currentPct = Math.min(100, (Math.max(current, 0) / top) * 100);
+      const linePct = feasible
+        ? Math.min(100, (Math.max(line, 0) / top) * 100)
+        : priceAxis
+          ? 100
+          : 0;
+      const track = $('guardrail-track');
+      track.dataset.axis = priceAxis ? 'price' : 'ad';
+      track.setAttribute('role', 'img');
+      track.setAttribute(
+        'aria-label',
+        t(priceAxis ? 'barLabelAd' : 'barLabelPrice') + ' ' + sentence,
+      );
+      $('guardrail-left').style.width = linePct + '%';
+      $('guardrail-mark').style.left = currentPct + '%';
+      const lineText = priceAxis
+        ? g.minPrice === null
+          ? t('notAvailable')
+          : money(g.minPrice)
+        : g.maxAdDisplay === null
+          ? t('noAd')
+          : money(g.maxAdDisplay, true);
+      $('guardrail-legend').replaceChildren(
+        legendItem(t(priceAxis ? 'zoneLow' : 'zoneSafe'), ''),
+        legendItem(t('redLineLabel'), lineText),
+        legendItem(t('markCurrent'), priceAxis ? money(current) : money(current, true)),
+        legendItem(t(priceAxis ? 'zoneSafe' : 'zoneHot'), ''),
+      );
+    }
+    if (g && g.ok) {
+      const side = (field, name, point) => {
+        const label =
+          t(field === 'adCost' ? 'adBand' : field === 'refundRate' ? 'refundBand' : 'priceBand') +
+          ' ' +
+          (name === 'down' ? '−10%' : '+10%');
+        const shown = field === 'refundRate' ? num(point.input) + '%' : money(point.input);
+        const bound =
+          guardLock === 'ad'
+            ? t('priceRed') +
+              ' ' +
+              (point.minPrice === null ? t('notAvailable') : money(point.minPrice))
+            : t('adRed') + ' ' + (point.maxAd === null ? t('noAd') : money(point.maxAd, true));
+        return [
+          label + ' · ' + shown,
+          money(point.monthlyProfit) +
+            ' · ' +
+            bound +
+            ' · ' +
+            t(point.meetsTarget ? 'meets' : 'misses'),
+        ];
+      };
+      rows('guardrail-band', [
+        side('adCost', 'down', g.sensitivity.adCost.down),
+        side('adCost', 'up', g.sensitivity.adCost.up),
+        side('refundRate', 'down', g.sensitivity.refundRate.down),
+        side('refundRate', 'up', g.sensitivity.refundRate.up),
+        side('price', 'down', g.sensitivity.price.down),
+        side('price', 'up', g.sensitivity.price.up),
+      ]);
+      const when = new Date();
+      const iso = when.toISOString();
+      const id = M.receiptId('merchant-profit-planner', {
+        currency: state.currency,
+        lock: guardLock,
+        inputs: Object.fromEntries(Object.keys(M.FIELDS).map((key) => [key, active()[key]])),
+        maxAd: g.maxAd,
+        minPrice: g.minPrice,
+        breakEvenAd: g.breakEvenAd,
+        monthlyProfit: g.monthlyProfit,
+      });
+      rows('guardrail-receipt-meta', [
+        [t('receiptId'), id],
+        [t('receiptTime'), iso],
+        [t(guardLock === 'ad' ? 'heldAd' : 'heldPrice'), state.currency],
+        [t('adRed'), g.maxAdDisplay === null ? t('noAd') : money(g.maxAdDisplay, true)],
+        [t('priceRed'), g.minPrice === null ? t('notAvailable') : money(g.minPrice)],
+        [t('breakRed'), g.breakEvenDisplay === null ? t('noAd') : money(g.breakEvenDisplay, true)],
+        [t('monthly'), money(g.monthlyProfit)],
+      ]);
+      const url = new URL(location.href);
+      url.hash = '';
+      url.search = M.shareParams(active(), guardLock, state.currency);
+      receiptLink = url.href;
+      receiptSummary = [
+        t('receiptTitle'),
+        t('receiptId') + ': ' + id,
+        t('receiptTime') + ': ' + iso,
+        t(guardLock === 'ad' ? 'heldAd' : 'heldPrice'),
+        t('currency') + ': ' + state.currency,
+        t('price') + ': ' + money(active().price),
+        t('adCost') + ': ' + money(active().adCost),
+        t('unitGoal') + ': ' + money(active().unitGoal),
+        t('fixedCost') + ': ' + money(active().fixedCost),
+        t('monthlyOrders') + ': ' + num(active().monthlyOrders),
+        t('adRed') + ': ' + (g.maxAdDisplay === null ? t('noAd') : money(g.maxAdDisplay, true)),
+        t('priceRed') + ': ' + (g.minPrice === null ? t('notAvailable') : money(g.minPrice)),
+        sentence,
+        receiptLink,
+      ].join('\n');
+      $('guardrail-copy-link').dataset.shareUrl = receiptLink;
+      $('guardrail-receipt').dataset.receiptId = id;
+    } else {
+      $('guardrail-band').replaceChildren();
+      $('guardrail-receipt-meta').replaceChildren();
+      receiptSummary = '';
+      receiptLink = '';
+      delete $('guardrail-copy-link').dataset.shareUrl;
+      delete $('guardrail-receipt').dataset.receiptId;
+    }
+    $('guardrail-copy-summary').disabled = !receiptSummary;
+    $('guardrail-copy-link').disabled = !receiptLink;
+  }
+  async function copyReceipt(kind) {
+    const text = kind === 'link' ? receiptLink : receiptSummary;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      status(kind === 'link' ? 'linkCopied' : 'summaryCopied');
+    } catch {
+      $('manual-copy').value = text;
+      $('copy-dialog').showModal();
+      $('manual-copy').focus();
+      $('manual-copy').select();
+      status('copyFailed');
+    }
   }
   function comparison() {
     const out = state.scenarios.map((s) => M.calculate(s)),
@@ -820,6 +1081,7 @@
       dirty,
       priceGoal,
       baseline,
+      guardLock,
       autoNames: [...autoNames],
       autoSources: [...autoSources],
     }),
@@ -836,6 +1098,7 @@
       dirty = saved.dirty;
       priceGoal = saved.priceGoal;
       baseline = saved.baseline;
+      guardLock = saved.guardLock === 'ad' ? 'ad' : 'price';
       autoNames = [...saved.autoNames];
       autoSources = [...saved.autoSources];
       fullRender();
