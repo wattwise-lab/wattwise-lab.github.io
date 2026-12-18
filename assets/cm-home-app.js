@@ -47,11 +47,17 @@
   function loadCatalog() {
     if (catalogReady(window.CMCatalog)) return Promise.resolve(window.CMCatalog);
     if (loading) return loading;
-    const source = document.querySelector('[data-cm-catalog-source]')?.dataset.cmCatalogSource;
+    const sourceNode = document.querySelector('[data-cm-catalog-source]');
+    const source = sourceNode?.dataset.cmCatalogSource;
+    const integrity = sourceNode?.dataset.cmCatalogIntegrity;
     if (!source) return Promise.reject(new Error('catalog'));
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = source;
+      if (integrity) {
+        script.integrity = integrity;
+        script.crossOrigin = 'anonymous';
+      }
       script.onload = () => {
         if (catalogReady(window.CMCatalog)) resolve(window.CMCatalog);
         else {

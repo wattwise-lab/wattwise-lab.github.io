@@ -149,10 +149,15 @@
       if (catalogReady()) return Promise.resolve(window.CMCatalog);
       if (loadFullCatalog.pending) return loadFullCatalog.pending;
       const source = commandButton.dataset.cmCatalogSource;
+      const integrity = commandButton.dataset.cmCatalogIntegrity;
       if (!source) return Promise.reject(new Error('catalog'));
       loadFullCatalog.pending = new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = source;
+        if (integrity) {
+          script.integrity = integrity;
+          script.crossOrigin = 'anonymous';
+        }
         script.onload = () => {
           if (catalogReady()) resolve(window.CMCatalog);
           else {

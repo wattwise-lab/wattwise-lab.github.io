@@ -22,6 +22,7 @@
 }
 .cm-guard__gauge {
   position: relative;
+  display: flow-root;
 }
 .cm-guard__track {
   display: flex;
@@ -45,9 +46,9 @@
 }
 .cm-guard__mark {
   position: absolute;
-  top: 8px;
+  top: 10px;
   width: 3px;
-  height: 20px;
+  height: 16px;
   background: var(--ink);
   border-radius: 2px;
   transform: translateX(-1.5px);

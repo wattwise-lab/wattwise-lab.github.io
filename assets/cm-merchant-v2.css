@@ -326,6 +326,7 @@ small,
 }
 .redline {
   position: relative;
+  display: flow-root;
 }
 .redline-track {
   display: flex;
@@ -357,9 +358,9 @@ small,
 }
 .redline-mark {
   position: absolute;
-  top: 10px;
+  top: 12px;
   width: 3px;
-  height: 20px;
+  height: 16px;
   background: var(--ink);
   border-radius: 2px;
   transform: translateX(-1.5px);

@@ -131,6 +131,11 @@ window.CMI18n = (() => {
     const promise = new Promise((resolve) => {
       const script = document.createElement('script');
       script.src = path;
+      const integrity = window.CMTranslationIntegrity?.[locale];
+      if (integrity) {
+        script.integrity = integrity;
+        script.crossOrigin = 'anonymous';
+      }
       script.async = true;
       script.onload = () => {
         compiled.delete(locale);
