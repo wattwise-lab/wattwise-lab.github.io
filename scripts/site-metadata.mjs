@@ -247,7 +247,10 @@ export async function secureMarkup(root, files) {
     // strict-dynamic and no 'self'. Hashes cover scripts on the page plus the catalog
     // and translation packs this site inserts later. The Cloudflare beacon host stays
     // allowed. An unhashed injector such as /assets/tool-desk.js stays blocked.
+    // The beacon POSTs to https://calcmintly.com/cdn-cgi/rum?. CSP3 ignores that query
+    // when matching a path source, so this allows that endpoint and no other path.
     const insights = 'https://static.cloudflareinsights.com';
+    const rum = 'https://calcmintly.com/cdn-cgi/rum';
     const csp =
       "default-src 'self'; script-src " +
       scriptHashes +
@@ -259,7 +262,8 @@ export async function secureMarkup(root, files) {
       insights +
       "; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
       (aiPage ? 'https://calcmintly-ai.pages.dev ' : '') +
-      'https://cloudflareinsights.com ' +
+      rum +
+      ' https://cloudflareinsights.com ' +
       insights +
       "; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'";
     $('head meta[charset]').after(

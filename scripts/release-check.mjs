@@ -147,9 +147,30 @@ for (const file of files) {
       'no inline handlers',
     );
     assert.equal($('script[src*="_next"],link[href*="_next"]').length, 0, 'no old router');
-    assert.ok(
-      $('meta[data-cm-csp]').attr('content').includes("'strict-dynamic'"),
-      'hashed script policy',
+    const csp = $('meta[data-cm-csp]').attr('content');
+    assert.ok(csp.includes("'strict-dynamic'"), 'hashed script policy');
+    const connect =
+      file === 'ai.html'
+        ? 'connect-src https://calcmintly-ai.pages.dev https://calcmintly.com/cdn-cgi/rum https://cloudflareinsights.com https://static.cloudflareinsights.com'
+        : 'connect-src https://calcmintly.com/cdn-cgi/rum https://cloudflareinsights.com https://static.cloudflareinsights.com';
+    assert.ok(csp.includes(connect + ';'), 'Cloudflare RUM connect-src ' + file);
+    assert.match(
+      csp,
+      /^default-src 'self'; script-src .+ 'strict-dynamic' 'self' https:\/\/static\.cloudflareinsights\.com; script-src-elem .+ https:\/\/static\.cloudflareinsights\.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; .+; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'$/,
+      'unchanged CSP directives ' + file,
+    );
+    const elementSources = csp.split('; ').find((part) => part.startsWith('script-src-elem '));
+    assert.ok(elementSources, 'script-src-elem');
+    assert.equal(elementSources.includes("'self'"), false, 'script-src-elem excludes self');
+    assert.equal(
+      elementSources.includes('strict-dynamic'),
+      false,
+      'script-src-elem excludes strict-dynamic',
+    );
+    assert.equal(
+      elementSources.includes('https://calcmintly.com'),
+      false,
+      'script-src-elem excludes the page origin',
     );
     const title = $('title').text(),
       description = $('meta[name=description]').attr('content');
