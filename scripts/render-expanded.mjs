@@ -139,10 +139,15 @@ export async function renderExpanded(
       title: name + ' — Formula & Worked Example | CalcMintly',
       description,
       canonical: '/' + model.slug,
-      styles: ['assets/cm-commercial.css', 'assets/cm-expanded.css'],
+      styles: [
+        'assets/cm-commercial.css',
+        'assets/cm-expanded.css',
+        ...(model.slug === 'return-on-ad-spend-calculator' ? ['assets/cm-roas-guard.css'] : []),
+      ],
       scripts: [
         'assets/models/core.js',
         modelScript,
+        ...(model.slug === 'return-on-ad-spend-calculator' ? ['assets/cm-roas-guard.js'] : []),
         'assets/cm-expanded.js',
         ...(model.editor ? ['assets/cm-scenario-editor.js'] : []),
       ],

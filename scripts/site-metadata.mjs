@@ -178,8 +178,38 @@ export async function finishMetadata(root, catalog) {
   }
   return pages;
 }
+async function hashAsset(root, cache, extra, urlPath) {
+  if (!urlPath) return;
+  const rel = String(urlPath).split('?')[0].replace(/^\//, '');
+  if (!rel.startsWith('assets/')) return;
+  if (!cache.has(rel)) {
+    try {
+      cache.set(rel, await fs.readFile(new URL(rel, root)));
+    } catch {
+      cache.set(rel, null);
+    }
+  }
+  const content = cache.get(rel);
+  if (content)
+    extra.add("'" + 'sha256-' + createHash('sha256').update(content).digest('base64') + "'");
+}
 export async function secureMarkup(root, files) {
   const cache = new Map();
+  const extraHashes = new Set();
+  try {
+    const index = await fs.readFile(new URL('assets/cm-translation-index.js', root), 'utf8');
+    const match = index.match(/CMTranslationAssets=(\{.*?\});/);
+    if (match)
+      for (const path of Object.values(JSON.parse(match[1])))
+        await hashAsset(root, cache, extraHashes, path);
+  } catch {
+    /* Translation packs are optional for pages built without them. */
+  }
+  for (const file of files) {
+    const html = await fs.readFile(new URL(file, root), 'utf8');
+    for (const found of html.matchAll(/data-cm-catalog-source="([^"]+)"/g))
+      await hashAsset(root, cache, extraHashes, found[1]);
+  }
   const context = { window: {} };
   vm.runInNewContext(await fs.readFile(new URL('assets/cm-ui-copy.js', root), 'utf8'), context);
   for (const file of files) {
@@ -212,11 +242,25 @@ export async function secureMarkup(root, files) {
       .filter((_, e) => $(e).attr('http-equiv').toLowerCase() === 'content-security-policy')
       .remove();
     const aiPage = /(?:^|\/)ai\.html$/.test(file);
+    const scriptHashes = [...new Set([...hashes, ...extraHashes])].join(' ');
+    // strict-dynamic ignores host allowlists in script-src. script-src-elem has no
+    // strict-dynamic and no 'self'. Hashes cover scripts on the page plus the catalog
+    // and translation packs this site inserts later. The Cloudflare beacon host stays
+    // allowed. An unhashed injector such as /assets/tool-desk.js stays blocked.
+    const insights = 'https://static.cloudflareinsights.com';
     const csp =
       "default-src 'self'; script-src " +
-      [...new Set(hashes)].join(' ') +
-      " 'strict-dynamic' 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
-      (aiPage ? 'https://calcmintly-ai.pages.dev' : "'none'") +
+      scriptHashes +
+      " 'strict-dynamic' 'self' " +
+      insights +
+      '; script-src-elem ' +
+      scriptHashes +
+      ' ' +
+      insights +
+      "; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src " +
+      (aiPage ? 'https://calcmintly-ai.pages.dev ' : '') +
+      'https://cloudflareinsights.com ' +
+      insights +
       "; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'";
     $('head meta[charset]').after(
       '<meta data-cm-csp http-equiv="Content-Security-Policy" content="' +
