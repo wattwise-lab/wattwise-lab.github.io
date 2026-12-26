@@ -314,7 +314,7 @@ body.cm-tool {
 }
 .cm-tool .cm-guide a,
 .cm-tool .wrap > .card a {
-  min-height: 44px;
+  min-height: 46px;
   min-width: 44px;
   display: inline-flex;
   align-items: center;

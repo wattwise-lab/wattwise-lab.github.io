@@ -60,6 +60,7 @@
       const next = link.dataset.mode === 'scientific';
       if (next === science) return;
       if (next) {
+        if (pocket.error) pocket.clear();
         value = Number(pocket.entry);
         input.value = pocket.entry;
         fresh = true;
