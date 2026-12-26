@@ -1,3 +1,4 @@
+import { applyPublisherCopy } from './publisher-copy.mjs';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { load } from 'cheerio';
@@ -375,6 +376,7 @@ export async function localizeSite(root, catalog, pages, selected) {
       await fs.mkdir(new URL(file.slice(0, file.lastIndexOf('/') + 1) || './', root), {
         recursive: true,
       });
+      applyPublisherCopy($, file);
       await fs.writeFile(new URL(file, root), $.html());
       output.push(file);
       routeRecords.push({

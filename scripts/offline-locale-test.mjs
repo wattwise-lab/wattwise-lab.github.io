@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { consentLocale, consentResponse, seller } from './publisher.mjs';
 import fs from 'node:fs/promises';
 import { load } from 'cheerio';
 import { formatMoney, normalizeJaDollars, presentMoney } from './money-locale.mjs';
@@ -56,10 +56,81 @@ assert.equal(chooseOfflineLocale('/privacy', 'de-DE,de;q=0.9,en;q=0.8', '', offl
 assert.equal(chooseOfflineLocale('/about', 'ja', 'en', offlineMessages), 'en');
 assert.equal(chooseOfflineLocale('/about', '', '', offlineMessages), 'en');
 assert.equal(Object.keys(offlineMessages).length, 20);
-await assert.rejects(read('ads.txt'));
-const publisherId = 'pub-' + '7948395641292651';
-const publisher = spawnSync('git', ['grep', '-l', publisherId, '--', '.'], { encoding: 'utf8' });
-assert.equal(publisher.status, 1, publisher.stdout || publisher.stderr);
+assert.equal(await read('ads.txt'), 'google.com, ' + seller + ', DIRECT, f08c47fec0942fa0\n');
+const policyRoutes = JSON.parse(await read('_routes.json')).include;
+const requestFor = (path, destination = 'document') =>
+  new Request('https://calcmintly.com' + path, { headers: { 'Sec-Fetch-Dest': destination } });
+const eligibleHomes = [];
+for (const route of JSON.parse(await read('src/locale-routes.json'))) {
+  const home = /^(?:[^/]+\/)?index\.html$/.test(route.file);
+  const allowed = home && !['ha', 'pcm', 'sw'].includes(route.locale);
+  assert.equal(
+    consentLocale(requestFor(route.path), 'DE'),
+    allowed ? route.locale : null,
+    route.file,
+  );
+  if (!home) continue;
+  const html = await read(route.file);
+  assert.doesNotMatch(html, /adsbygoogle|googlesyndication|fundingchoicesmessages/);
+  const privacyFile = route.file.replace('index.html', 'privacy.html');
+  const policy = load(await read(privacyFile))('[data-cm-publisher-policy]');
+  assert.equal(policy.length, 1, privacyFile);
+  assert.match(policy.text(), /Google AdSense/);
+  assert.match(policy.text(), /Cloudflare Web Analytics/);
+  assert.equal(
+    policy.find('a[href="https://policies.google.com/technologies/partner-sites"]').length,
+    1,
+  );
+  assert.equal(policy.find('a[href="https://adssettings.google.com/"]').length, 1);
+  assert.match(
+    load(await read(route.file.replace('index.html', 'about.html')))(
+      '[data-cm-publisher-policy]',
+    ).text(),
+    /Google AdSense/,
+  );
+  if (!allowed) {
+    assert.equal(consentLocale(requestFor(route.path + '?fc=alwaysshow&fctype=gdpr'), 'CH'), null);
+    assert.equal(consentResponse(html, {}, route.locale), null);
+    continue;
+  }
+  eligibleHomes.push(route.path);
+  for (const suffix of ['?lang=ha', '?lang=sw', '?lang=pcm', '?embed=1'])
+    assert.equal(consentLocale(requestFor(route.path + suffix), 'GB'), null);
+  assert.equal(consentLocale(requestFor(route.path, 'iframe'), 'FR'), null);
+  assert.equal(consentLocale(requestFor(route.path, 'empty'), 'FR'), null);
+  assert.equal(consentLocale(requestFor(route.path), 'TW'), null);
+  assert.equal(
+    consentLocale(requestFor(route.path + '?fc=alwaysshow&fctype=gdpr'), 'TW'),
+    route.locale,
+  );
+  const originalHeaders = {
+    'Content-Security-Policy': "default-src 'self'",
+    'Content-Type': 'text/html',
+    ETag: 'old',
+  };
+  const result = consentResponse(html, originalHeaders, route.locale);
+  const csp = result.headers.get('content-security-policy');
+  assert.match(csp, /'strict-dynamic'/);
+  assert.match(csp, /script-src-attr 'none'/);
+  assert.doesNotMatch(csp, /unsafe-eval|script-src-elem/);
+  assert.notEqual(
+    csp,
+    consentResponse(html, originalHeaders, route.locale).headers.get('content-security-policy'),
+  );
+  assert.equal(result.headers.has('etag'), false);
+  assert.match(result.headers.get('cache-control'), /no-store/);
+  const pub = load(await result.text());
+  const nonce = csp.match(/'nonce-([^']+)'/)[1];
+  assert.equal(pub('meta[data-cm-csp]').length, 0);
+  assert.equal(pub('script[src*="adsbygoogle.js"]').length, 1);
+  pub('script[src]').each((_, el) => assert.equal(pub(el).attr('nonce'), nonce, route.path));
+  assert.equal(pub('ins.adsbygoogle').length, 0);
+}
+assert.equal(eligibleHomes.length, 17);
+assert.deepEqual(policyRoutes.sort(), eligibleHomes.sort());
+console.log(
+  'Publisher PASS: 10,240 routes, 17 CMP homes, 20 policies, region, offline, nonce and embed checks',
+);
 
 const headers = await read('_headers');
 assert.match(headers, /worker-src 'self'/);

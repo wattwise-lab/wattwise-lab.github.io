@@ -305,7 +305,8 @@ function isShellAsset(pathname) {
 
 async function fromNetwork(request) {
   const response = await fetch(request);
-  if (response && response.ok && response.type === 'basic') {
+  // Keep the clean static precache for offline use. Never replay a consent response or its nonce.
+  if (response && response.ok && response.type === 'basic' && !response.headers.get('Cache-Control')?.includes('no-store')) {
     const cache = await caches.open(VERSION);
     await cache.put(request, response.clone());
   }

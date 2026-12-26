@@ -349,13 +349,13 @@
       else a.removeAttribute('aria-current');
     });
   }
-  document
-    .querySelectorAll('[data-cm-language]')
-    .forEach((s) =>
-      s.addEventListener('change', () =>
-        I.setLanguage(s.value, { navigate: Boolean(document.querySelector('[data-cm-home]')) }),
-      ),
-    );
+  document.querySelectorAll('[data-cm-language]').forEach((s) =>
+    s.addEventListener('change', () =>
+      I.setLanguage(s.value, {
+        navigate: Boolean(document.querySelector('[data-cm-home],[data-cm-publisher-policy]')),
+      }),
+    ),
+  );
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
     if (!a || a.hasAttribute('download') || a.closest('[data-cm-entry]')) return;
