@@ -11,21 +11,43 @@
     fresh = false,
     error = '',
     scienceHistory = [];
+  const output = panel.querySelector('output');
+  const decimal =
+    new Intl.NumberFormat(window.CMI18n.formatLocale)
+      .formatToParts(1.1)
+      .find((p) => p.type === 'decimal')?.value || '.';
+  panel.querySelector('[data-key="."]').textContent = decimal;
+  const symbols = (s) => s.replaceAll('*', '×').replaceAll('/', '÷').replaceAll('-', '−');
   function render() {
     const raw = science ? String(value) : pocket.entry;
-    panel.querySelector('output').textContent =
+    const digits =
+      !science && !pocket.replace && !/e/i.test(raw) ? (raw.split('.')[1] || '').length : 0;
+    output.textContent =
       error || pocket.error
         ? window.CMI18n.t(
             error === 'division' || pocket.error === 'division' ? 'division' : 'invalidExpression',
           )
-        : window.CMI18n.number(Number(raw), { maximumSignificantDigits: 15, useGrouping: false }) +
-          (!science && raw.endsWith('.') ? window.CMI18n.number(1.1).replace(/\p{N}/gu, '') : '');
-    panel.querySelector('small').textContent = science ? '°' : pocket.expression;
+        : window.CMI18n.number(
+            Number(raw),
+            digits
+              ? { minimumFractionDigits: Math.min(15, digits), maximumFractionDigits: 15 }
+              : { maximumSignificantDigits: 15 },
+          ) + (!science && raw.endsWith('.') ? decimal : '');
+    output.dataset.length =
+      error || pocket.error || output.textContent.length > 14
+        ? 'long'
+        : output.textContent.length > 9
+          ? 'medium'
+          : 'short';
+    panel.querySelector('small').textContent = science ? '°' : symbols(pocket.expression);
     const rows = science ? scienceHistory : pocket.history;
     history.replaceChildren(
       ...rows.map((row) => {
         const li = document.createElement('li');
-        li.textContent = row.expression + ' ' + row.result;
+        li.textContent =
+          symbols(row.expression) +
+          ' ' +
+          window.CMI18n.number(Number(row.result), { maximumSignificantDigits: 15 });
         return li;
       }),
     );

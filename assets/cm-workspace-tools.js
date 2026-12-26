@@ -114,11 +114,17 @@
     query = search.value.trim().toLocaleLowerCase();
     const cardCount = A.cards().length,
       words = query.split(/\s+/).filter(Boolean);
-    if (query && tools().length < 500 && window.CMCatalogLoad) {
+    if ((query || !cardCount) && tools().length < 500 && window.CMCatalogLoad) {
+      more.hidden = true;
+      results.replaceChildren();
+      hint.textContent = '';
       window
         .CMCatalogLoad()
         .then(draw)
-        .catch(() => {});
+        .catch(() => {
+          hint.textContent = I.t('try');
+          more.hidden = false;
+        });
       return;
     }
     const matches = [...tools()]

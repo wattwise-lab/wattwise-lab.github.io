@@ -177,6 +177,9 @@ a {
   align-items: center;
   gap: 24px;
 }
+.ws-intro .eyebrow {
+  display: none;
+}
 .eyebrow {
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -185,11 +188,11 @@ a {
 }
 .ws-intro h1 {
   text-wrap: balance;
-  font-size: clamp(28px, 3.2vw, 40px);
+  font-size: clamp(27px, 3vw, 36px);
   line-height: 1.15;
   letter-spacing: -0.04em;
   font-weight: 700;
-  margin: 9px 0 12px;
+  margin: 0 0 9px;
 }
 .ws-intro p {
   text-wrap: balance;

@@ -358,7 +358,7 @@
     );
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
-    if (!a || a.hasAttribute('download')) return;
+    if (!a || a.hasAttribute('download') || a.closest('[data-cm-entry]')) return;
     const raw = a.getAttribute('href');
     if (!raw || raw.startsWith('#') || /^(mailto:|tel:|data:)/.test(raw)) return;
     const u = new URL(a.href, location.href);
