@@ -314,7 +314,7 @@ body.cm-tool {
 }
 .cm-tool .cm-guide a,
 .cm-tool .wrap > .card a {
-  min-height: 44px;
+  min-height: 46px;
   min-width: 44px;
   display: inline-flex;
   align-items: center;
@@ -542,4 +542,180 @@ body.cm-tool {
   padding: 8px 14px;
   font: inherit;
   font-size: 12px;
+}
+/* Put the live calculation first, with answers aligned to their labels. */
+@media screen {
+  .cm-tool:not(.cm-embedded) main.wrap {
+    position: relative;
+    padding-top: 24px;
+  }
+  .cm-tool main > p:has(> .tag),
+  .cm-tool .cm-crumb {
+    margin: 0 0 8px;
+  }
+  .cm-tool main > h1 {
+    margin: 6px 0 10px;
+    overflow-wrap: anywhere;
+  }
+  .cm-tool main > .sub {
+    margin-bottom: 18px;
+  }
+  .cm-tool main > .cm-expanded__standalone {
+    margin: 0;
+  }
+  .cm-tool:not(.cm-embedded) .hero {
+    gap: 20px;
+    margin-bottom: 14px;
+  }
+  .cm-tool:not(.cm-embedded) .hero > .card {
+    margin: 0;
+    border-radius: 16px;
+    padding: clamp(18px, 2vw, 26px);
+  }
+  .cm-tool:not(.cm-embedded) .hero > .card:nth-child(2) {
+    border: 1px solid var(--cm-line);
+    background: var(--cm-paper);
+    box-shadow: inset 0 4px var(--cm-mint);
+  }
+  .cm-tool .hero > .card h2 {
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+  .cm-tool:not(.cm-embedded) .hero .grid {
+    gap: 14px 16px;
+  }
+  .cm-tool .hero .grid > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cm-tool .hero .grid > div:has(> label:first-child + input:last-child) {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+  .cm-tool .hero .grid > div > label {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .cm-tool .hero .grid > div > input {
+    font-variant-numeric: tabular-nums;
+  }
+  .cm-tool .hero .big {
+    margin: 10px 0 16px;
+    color: var(--cm-mint);
+  }
+  .cm-tool .hero .chips {
+    display: grid;
+    margin: 14px 0;
+    gap: 0;
+  }
+  .cm-tool .hero .chips > .chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+    background: transparent;
+    color: var(--cm-muted);
+    border: 0;
+    border-top: 1px solid var(--cm-line);
+    border-radius: 0;
+    font-size: 14px;
+    min-width: 0;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .cm-tool .hero .chips > .chip strong {
+    color: var(--cm-ink);
+    font-size: 15px;
+    margin-inline-start: auto;
+  }
+  .cm-tool .hero .verdict {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .cm-tool .hero .muted,
+  .cm-tool .cm-guide,
+  .cm-tool table {
+    font-size: 14px;
+  }
+  .cm-tool th {
+    font-size: 13px;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .cm-tool .hero .cm-copy-status:empty {
+    margin: 0;
+    min-height: 0;
+  }
+  .cm-tool .hero p:has([data-cm-action]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 10px;
+    align-items: center;
+  }
+  .cm-tool .hero [data-cm-action] {
+    margin: 0;
+    font-size: 14px;
+  }
+  .cm-tool .hero button[data-cm-action='reset'] {
+    background: var(--cm-soft);
+    color: var(--cm-mint);
+    border-color: var(--cm-line);
+  }
+  .cm-tool .hero button[data-cm-action='copy'] {
+    background: var(--cm-mint);
+    color: var(--cm-paper);
+    border-color: var(--cm-mint);
+  }
+  .cm-tool .hero button[data-cm-action]:hover {
+    box-shadow: 0 0 0 1px var(--cm-mint);
+  }
+}
+@media screen and (min-width: 801px) {
+  .cm-tool:not(.cm-embedded) main > :is(h1, .sub) {
+    padding-inline-end: 0;
+    max-width: 70%;
+  }
+  .cm-tool:not(.cm-embedded) main > .cm-workspace-entry,
+  .cm-tool:not(.cm-embedded) main > .cm-expanded__standalone > .cm-workspace-entry {
+    position: absolute;
+    top: 36px;
+    inset-inline-end: 24px;
+    max-width: 26%;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (max-width: 800px) {
+  .cm-tool:not(.cm-embedded) main.wrap {
+    padding-top: 14px;
+  }
+  .cm-tool main > .sub {
+    margin-bottom: 10px;
+  }
+  .cm-tool:not(.cm-embedded) .hero {
+    gap: 14px;
+  }
+  .cm-tool:not(.cm-embedded) .hero > .card {
+    padding: 16px;
+  }
+  .cm-tool:not(.cm-embedded) .hero .grid {
+    gap: 12px;
+  }
+  .cm-tool .hero .grid > div > label {
+    font-size: 13px;
+  }
+  .cm-tool .hero .big:not(.cm-expanded__literal) {
+    font-size: clamp(26px, 7.5vw, 34px);
+  }
+}
+@media screen and (min-width: 360px) and (max-width: 600px) {
+  .cm-tool:not(.cm-embedded)
+    .hero
+    .grid:has(> div > input[type='number']):not(
+      :has(select, textarea, input:not([type='number']), button)
+    ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

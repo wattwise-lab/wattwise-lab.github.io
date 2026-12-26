@@ -14,17 +14,6 @@
     'age-calculator',
     'unit-converter',
   ];
-  const icons = {
-    Finance: '$',
-    Business: '%',
-    Health: '+',
-    Converters: '⇄',
-    'Math and Time': '÷',
-    'Home and Everyday': '⌂',
-    'AI and Work-life': 'AI',
-    'Digital and Technology': '01',
-    Science: 'Ω',
-  };
   const clean = (s) =>
     String(s)
       .normalize('NFKD')
@@ -38,42 +27,8 @@
   let page = 1,
     selected = 'all',
     query = $('cm-home-search').value,
-    all = null,
-    loading = null;
+    all = null;
   const size = () => (matchMedia('(max-width:639px)').matches ? 6 : 12);
-  function catalogReady(list) {
-    return Array.isArray(list) && list.length >= 500;
-  }
-  function loadCatalog() {
-    if (catalogReady(window.CMCatalog)) return Promise.resolve(window.CMCatalog);
-    if (loading) return loading;
-    const sourceNode = document.querySelector('[data-cm-catalog-source]');
-    const source = sourceNode?.dataset.cmCatalogSource;
-    const integrity = sourceNode?.dataset.cmCatalogIntegrity;
-    if (!source) return Promise.reject(new Error('catalog'));
-    loading = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = source;
-      if (integrity) {
-        script.integrity = integrity;
-        script.crossOrigin = 'anonymous';
-      }
-      script.onload = () => {
-        if (catalogReady(window.CMCatalog)) resolve(window.CMCatalog);
-        else {
-          loading = null;
-          reject(new Error('catalog'));
-        }
-      };
-      script.onerror = () => {
-        loading = null;
-        script.remove();
-        reject(new Error('catalog'));
-      };
-      document.head.append(script);
-    });
-    return loading;
-  }
   function remember(list) {
     all = [...list].sort(
       (a, b) =>
@@ -83,7 +38,7 @@
   }
   function ready() {
     if (all) return Promise.resolve();
-    return loadCatalog().then(remember);
+    return window.CMCatalogLoad().then(remember);
   }
   function match(x) {
     if (selected === 'all') return true;
@@ -107,6 +62,15 @@
           match(x) &&
           words.every((w) => clean([I.searchText(x), domain(x.domain)].join(' ')).includes(w)),
       );
+    if (words.length) {
+      const rank = (tool) => {
+        const title = clean(name(tool)),
+          term = clean(query);
+        return title === term ? 0 : title.startsWith(term) ? 1 : title.includes(term) ? 2 : 3;
+      };
+      rows.sort((a, b) => rank(a) - rank(b));
+    }
+    showMatches(rows);
     const n = size(),
       pages = Math.max(1, Math.ceil(rows.length / n));
     page = Math.min(pages, Math.max(1, page));
@@ -116,9 +80,6 @@
       const a = document.createElement('a');
       a.className = 'cm-directory__tool';
       a.href = I.url('/' + x.slug);
-      const icon = document.createElement('span');
-      icon.textContent = icons[x.domain] || '∑';
-      icon.setAttribute('aria-hidden', 'true');
       const d = document.createElement('small');
       d.textContent = domain(x.domain);
       const h = document.createElement('h3');
@@ -126,9 +87,7 @@
       h.lang = I.language;
       const p = document.createElement('p');
       p.textContent = x.descriptions?.[I.language] || I.translate(x.description);
-      const link = document.createElement('span');
-      link.textContent = I.t('calculate') + ' →';
-      a.append(icon, d, h, p, link);
+      a.append(d, h, p);
       frag.append(a);
     }
     if (!rows.length) {
@@ -154,12 +113,64 @@
       .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.cmCategory === selected)));
     I.apply();
   }
-  $('cm-home-search').addEventListener('input', () => {
-    query = $('cm-home-search').value;
-    page = 1;
+  const field = $('cm-home-search'),
+    matches = $('cm-home-matches'),
+    search = field.closest('[role=search]');
+  function showMatches(rows) {
+    matches.replaceChildren();
+    for (const tool of rows.slice(0, 6)) {
+      const a = document.createElement('a');
+      a.href = I.url('/' + tool.slug);
+      a.textContent = name(tool);
+      matches.append(a);
+    }
+    if (!rows.length) {
+      const message = document.createElement('p');
+      message.setAttribute('role', 'status');
+      message.textContent = I.t('none') + ' · ' + I.t('try');
+      matches.append(message);
+    }
+    matches.hidden = !query.trim() || document.activeElement !== field;
+  }
+  function runSearch() {
     ready()
       .then(draw)
-      .catch(() => {});
+      .catch(() => {
+        const fallback = document.createElement('a');
+        fallback.href = I.url('/directory');
+        fallback.textContent = I.t('all');
+        matches.replaceChildren(fallback);
+        matches.hidden = document.activeElement !== field;
+      });
+  }
+  field.addEventListener('input', () => {
+    query = field.value;
+    selected = 'all';
+    page = 1;
+    runSearch();
+  });
+  field.addEventListener('focus', (event) => {
+    if (query.trim() && !matches.contains(event.relatedTarget)) runSearch();
+  });
+  search.addEventListener('focusout', (event) => {
+    if (!search.contains(event.relatedTarget)) matches.hidden = true;
+  });
+  search.addEventListener('keydown', (event) => {
+    if (matches.hidden || event.isComposing) return;
+    const links = [...matches.querySelectorAll('a')];
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      field.focus();
+      matches.hidden = true;
+    } else if (event.key === 'Enter' && event.target === field && links[0]) {
+      event.preventDefault();
+      links[0].click();
+    } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && links.length) {
+      event.preventDefault();
+      const index = links.indexOf(event.target);
+      const next = event.key === 'ArrowDown' ? index + 1 : index < 0 ? links.length - 1 : index - 1;
+      (links[next] || field).focus();
+    }
   });
   document.querySelectorAll('[data-cm-category]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -189,12 +200,6 @@
         $('cm-home-heading').focus({ preventScroll: true });
       })
       .catch(() => {});
-  });
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      $('cm-home-search').focus();
-    }
   });
   let mobile = size() === 6;
   addEventListener('resize', () => {

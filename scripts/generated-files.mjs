@@ -12,6 +12,7 @@ export const generatedPaths = [
   'sitemap.xml',
   'robots.txt',
   '_redirects',
+  '_headers',
   'release-version.json',
   'src/asset-manifest.json',
   'src/translation-coverage.json',

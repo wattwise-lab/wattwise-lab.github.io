@@ -477,21 +477,24 @@ const originalSlugs = [
 ];
 function originalCards(lang) {
   return originalSlugs
-    .map((slug, k) => {
+    .map((slug) => {
       const x = catalog.find((x) => x.slug === slug);
-      return `<a class="cm-originals__tool" data-cm-href="/${slug}" href="${href('/' + slug, lang)}"><span class="cm-originals__index" aria-hidden="true">0${k + 1}</span><h3>${esc(toolName(x, lang))}</h3><p>${esc(x.descriptions?.[lang] || x.description)}</p><span class="cm-originals__open">${esc(t(lang, 'calculate'))} →</span></a>`;
+      return `<a class="cm-originals__tool" data-cm-href="/${slug}" href="${href('/' + slug, lang)}"><h3>${esc(toolName(x, lang))}</h3><p>${esc(x.descriptions?.[lang] || x.description)}</p></a>`;
     })
     .join('');
 }
 const svgIcon = (key) => {
   const paths = {
+    history: 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2',
+    workspace:
+      'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM10 4v16m0-8h11',
     basic:
       'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1 4h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1',
     scientific: 'M6 20l5-16h7M8 11h9',
     percentage: 'M5 19 19 5M8 6a2 2 0 1 0 0 .1M17 16a2 2 0 1 0 0 .1',
-    loan: 'M4 6h16v13H4ZM4 10h16M7 15h3M16 3v5',
+    loan: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M7 15h3',
     mortgage: 'm3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7',
-    bmi: 'M4 8h16v13H4ZM8 3h8v5M10 13h4M12 11v6',
+    bmi: 'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm1 5a9 9 0 0 1 10 0l-2 4H9Zm5 4 1-3',
     age: 'M4 6h16v15H4ZM8 3v6M16 3v6M4 11h16M8 15h2M14 15h2',
     unit: 'M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4',
   };
@@ -503,7 +506,7 @@ function homeCards(lang) {
     .slice(0, 12)
     .map(
       (x) =>
-        `<a class="cm-directory__tool" href="${href('/' + x.slug, lang)}"><span aria-hidden="true">${icons[x.domain]}</span><small>${esc(C[lang].domains[x.domain] || x.domain)}</small><h3>${esc(toolName(x, lang))}</h3><p>${esc(x.descriptions?.[lang] || x.description)}</p><span>${esc(t(lang, 'calculate'))} →</span></a>`,
+        `<a class="cm-directory__tool" href="${href('/' + x.slug, lang)}"><small>${esc(C[lang].domains[x.domain] || x.domain)}</small><h3>${esc(toolName(x, lang))}</h3><p>${esc(x.descriptions?.[lang] || x.description)}</p></a>`,
     )
     .join('');
 }
@@ -555,8 +558,8 @@ for (const lang of locales) {
     )
     .join(
       '',
-    )}</div><div class="quick-screen" dir="ltr"><input id="quick-expression" hidden maxlength="500" aria-label="${esc(t(lang, 'expression'))}"><small id="quick-trail"></small><output id="quick-value" aria-live="polite">0</output></div><div class="quick-functions" hidden>${['sin(', 'cos(', 'tan(', 'sqrt(', '^', '(', ')', 'pi'].map((k) => `<button type="button" data-key="${k}">${k === 'sqrt(' ? '√' : k === 'pi' ? 'π' : k}</button>`).join('')}</div><div class="quick-keys" dir="ltr">${keyRows.map((k) => `<button type="button" data-key="${k}"${k === 'back' ? ' aria-label="' + esc(t(lang, 'backspace')) + '"' : ''}>${marks[k] || k}</button>`).join('')}</div><details><summary>${esc(t(lang, 'history'))}</summary><p id="quick-empty">${esc(t(lang, 'emptyHistory'))}</p><ol id="quick-history"></ol></details></section>`;
-  const main = `<main class="cm-home" id="main-content" data-cm-home><div class="quick-layout">${quick}<div class="quick-discovery"><section class="cm-home__hero"><label class="cm-home__search" for="cm-home-search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span class="cm-sr-only">${esc(t(lang, 'searchLabel'))}</span><input type="search" id="cm-home-search" autocomplete="off" maxlength="120" placeholder="${esc(t(lang, 'search'))}"></label>${aiEntry(context.window.CMAICopy[lang], esc, href('/ai', lang))}</section><section class="cm-pinned" aria-labelledby="cm-pinned-heading"><div class="cm-pinned__heading"><h2 id="cm-pinned-heading">${esc(t(lang, 'pinnedTitle'))}</h2></div><div class="cm-pinned__grid">${pinned
+    )}</div><div class="quick-screen" dir="ltr"><input id="quick-expression" hidden maxlength="500" aria-label="${esc(t(lang, 'expression'))}"><small id="quick-trail"></small><output id="quick-value" aria-live="polite">0</output></div><div class="quick-functions" dir="ltr" hidden>${['sin(', 'cos(', 'tan(', 'sqrt(', '^', '(', ')', 'pi'].map((k) => `<button type="button" data-key="${k}">${k === 'sqrt(' ? '√' : k === 'pi' ? 'π' : k}</button>`).join('')}</div><div class="quick-keys" dir="ltr">${keyRows.map((k) => `<button type="button" data-key="${k}"${k === 'back' ? ' aria-label="' + esc(t(lang, 'backspace')) + '"' : ''}>${marks[k] || k}</button>`).join('')}</div><details><summary>${svgIcon('history')}${esc(t(lang, 'history'))}</summary><p id="quick-empty">${esc(t(lang, 'emptyHistory'))}</p><ol id="quick-history"></ol></details></section>`;
+  const main = `<main class="cm-home" id="main-content" data-cm-home><div class="quick-layout">${quick}<div class="quick-discovery"><div class="cm-home__hero" role="search"><label class="cm-home__search" for="cm-home-search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span class="cm-sr-only">${esc(t(lang, 'searchLabel'))}</span><input type="search" id="cm-home-search" autocomplete="off" maxlength="120" placeholder="${esc(t(lang, 'search'))}"></label><nav id="cm-home-matches" aria-label="${esc(t(lang, 'searchLabel'))}" hidden></nav></div><section class="cm-pinned" aria-labelledby="cm-pinned-heading"><div class="cm-pinned__heading"><h2 id="cm-pinned-heading">${esc(t(lang, 'pinnedTitle'))}</h2><a href="${href('/directory', lang)}">${esc(t(lang, 'all'))}</a></div><div class="cm-pinned__grid">${pinned
     .slice(2)
     .map(
       ([slug, key]) =>
@@ -564,7 +567,7 @@ for (const lang of locales) {
     )
     .join(
       '',
-    )}</div></section></div></div><section class="cm-home__promo"><div><h2>${esc(tr(lang, homeKeys.workTitle))}</h2><p>${esc(tr(lang, homeKeys.workIntro))}</p></div><a href="${href('/workspace', lang)}"><span data-cm-i18n="workspace">${esc(t(lang, 'workspace'))}</span><span aria-hidden="true"> →</span></a></section><section class="cm-originals" aria-labelledby="cm-originals-title"><div class="cm-originals__heading"><h2 id="cm-originals-title" data-cm-i18n="originalsTitle">${esc(t(lang, 'originalsTitle'))}</h2><p data-cm-i18n="originalsHint">${esc(t(lang, 'originalsHint'))}</p></div><div class="cm-originals__grid">${originalCards(lang)}</div></section><section class="cm-directory" id="calculators"><div class="cm-directory__heading"><div><span class="cm-home__eyebrow">${esc(tr(lang, '计算器目录'))}</span><h2 tabindex="-1" id="cm-home-heading">${esc(tr(lang, '从问题出发，不从公式出发'))}</h2></div><p>${esc(tr(lang, '选择一个工具，修改任何数值，结果都会立即更新。'))}</p></div><div class="cm-directory__tabs" role="tablist" aria-label="${esc(t(lang, 'categories'))}">${[['all', t(lang, 'all')], ...Object.keys(C.en.domains).map((d) => [d, C[lang].domains[d] || d])].map(([d, n], i) => `<button type="button" role="tab" data-cm-category="${d}" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div><div class="cm-directory__grid" id="cm-home-grid">${homeCards(lang)}</div><nav class="cm-directory__pager" aria-label="${esc(t(lang, 'ranking'))}"><button type="button" id="cm-home-prev" data-cm-i18n="previous" disabled>${esc(t(lang, 'previous'))}</button><span id="cm-home-position" role="status" aria-live="polite">1–12 / ${catalog.length}</span><button type="button" id="cm-home-next" data-cm-i18n="next">${esc(t(lang, 'next'))}</button><a href="${href('/directory', lang)}">${esc(t(lang, 'all'))} · ${catalog.length}</a></nav></section><section class="cm-home__standards"><span class="cm-home__eyebrow">CALCMINTLY</span><h2>${esc(tr(lang, '不只给一个数字，还告诉你数字怎么来的。'))}</h2><div class="cm-home__principles">${[
+    )}</div></section><div class="cm-launchers">${aiEntry(context.window.CMAICopy[lang], esc, href('/ai', lang))}<a class="cm-home__promo" href="${href('/workspace', lang)}"><span class="cm-work-icon">${svgIcon('workspace')}</span><span><strong>${esc(t(lang, 'workspace'))}</strong><span>${esc(tr(lang, homeKeys.workIntro))}</span></span><span aria-hidden="true">→</span></a></div></div></div><section class="cm-directory" id="calculators"><div class="cm-directory__heading"><h2 tabindex="-1" id="cm-home-heading">${esc(tr(lang, '计算器目录'))}</h2><p>${esc(t(lang, 'intro'))}</p></div><div class="cm-directory__tabs" role="tablist" aria-label="${esc(t(lang, 'categories'))}">${[['all', t(lang, 'all')], ...Object.keys(C.en.domains).map((d) => [d, C[lang].domains[d] || d])].map(([d, n], i) => `<button type="button" role="tab" data-cm-category="${d}" aria-selected="${i === 0}">${esc(n)}</button>`).join('')}</div><div class="cm-directory__grid" id="cm-home-grid">${homeCards(lang)}</div><nav class="cm-directory__pager" aria-label="${esc(t(lang, 'ranking'))}"><button type="button" id="cm-home-prev" data-cm-i18n="previous" disabled>${esc(t(lang, 'previous'))}</button><span id="cm-home-position" role="status" aria-live="polite">1–12 / ${catalog.length}</span><button type="button" id="cm-home-next" data-cm-i18n="next">${esc(t(lang, 'next'))}</button><a href="${href('/directory', lang)}">${esc(t(lang, 'all'))} · ${catalog.length}</a></nav></section><section class="cm-originals" aria-labelledby="cm-originals-title"><div class="cm-originals__heading"><h2 id="cm-originals-title" data-cm-i18n="originalsTitle">${esc(t(lang, 'originalsTitle'))}</h2><p data-cm-i18n="originalsHint">${esc(t(lang, 'originalsHint'))}</p></div><div class="cm-originals__grid">${originalCards(lang)}</div></section><section class="cm-home__standards"><h2>${esc(tr(lang, '不只给一个数字，还告诉你数字怎么来的。'))}</h2><div class="cm-home__principles">${[
     ['实时反馈', '没有“计算”按钮。输入变化，结果、图表和提示同步更新。'],
     ['公式透明', '显示计算方法、默认值和适用限制，方便检查和复算。'],
     ['情境解释', '把结果转换成可行动的区间和提示，而不是制造伪精确。'],

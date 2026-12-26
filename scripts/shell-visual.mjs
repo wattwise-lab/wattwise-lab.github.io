@@ -367,8 +367,7 @@ try {
           config.lang === 'zh-CN' ? '中文' : config.lang.toUpperCase(),
         );
         assert.ok(
-          record.headerHeight >= (config.width <= 700 ? 112 : 80) &&
-            record.headerHeight <= (config.width <= 700 ? 160 : 100),
+          record.headerHeight === (config.width <= 800 ? 60 : 68),
           'Responsive header keeps primary actions visible without clipping',
         );
         assert.equal(record.footerDisplay, 'block');
