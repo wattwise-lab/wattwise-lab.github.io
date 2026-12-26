@@ -56,6 +56,9 @@
   function applyCardTitle(card) {
     if (!card.node) return;
     const title = visibleTitle(card);
+    const index = cards.indexOf(card);
+    const jump = $('ws-jump').children[index];
+    if (jump) jump.textContent = index + 1 + '. ' + title;
     const h2 = card.node.querySelector('h2');
     if (h2) h2.textContent = title;
     card.node.setAttribute('aria-label', title);
@@ -580,6 +583,7 @@
     return section;
   }
   function refresh() {
+    if (!catalogReady()) adoptCatalog();
     $('ws-starters').open = cards.length === 0;
     for (const node of [...$('desk').children])
       if (!cards.some((c) => c.node === node)) node.remove();
@@ -617,7 +621,7 @@
     }
     $('ws-jump').replaceChildren(
       ...cards.map((c, i) =>
-        button(i + 1 + '. ' + toolName(entry(c.slug)), () => {
+        button(i + 1 + '. ' + visibleTitle(c), () => {
           c.node.scrollIntoView({ block: 'start' });
           c.node.focus({ preventScroll: true });
         }),
